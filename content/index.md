@@ -13,7 +13,6 @@ The framing is "the mountain path" because most of what I care about — researc
 
 ## Start here
 A few representative pieces from across the notebook:
-- [[side-projects/the-clock-not-the-board|The clock, not the board]] — I put six years of my blitz games (118,151 positions) through Stockfish expecting a tactical hole, and found I blunder most on the moves I think longest about.
 - [[musings/comfort-creep|Comfort Creep]] — Hedonic adaptation understood through neural gain control, Weber's law, and the problem of maintaining dynamic range with finite response levels.
 - [[musings/zen-in-the-art-of-climbing|Zen in the art of climbing]] — On the trap of grading rocks, wu wei, and why our best climbing performances are the ones where the "I" disappears.
 - [[expeditions/Alps 2026/alps2026|Alps 2026]] — Our first self-guided Alpine trip in the Walliser Alps and Monte Rosa (plus the full [[expeditions/Alps 2026/alps2026-costs|cost breakdown]]).
