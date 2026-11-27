@@ -96,9 +96,9 @@ test("valid POST stores the comment unapproved", async () => {
   const { sql, args } = DB.inserts[0]
   assert.match(sql, /INSERT INTO comments/)
   // `approved` is a hardcoded 0 literal, not a bind parameter, so a client
-  // cannot submit itself pre-approved. Five placeholders, six columns.
-  assert.match(sql, /approved\) VALUES \(\?, \?, \?, \?, \?, 0\)/)
-  assert.equal(args.length, 5, "approved must not be bindable")
+  // cannot submit itself pre-approved. Six placeholders, seven columns.
+  assert.match(sql, /approved\) VALUES \(\?, \?, \?, \?, \?, \?, 0\)/)
+  assert.equal(args.length, 6, "approved must not be bindable")
   assert.equal(args[0], VALID.slug)
   assert.equal(args[1], VALID.author)
   assert.equal(args[2], VALID.body)

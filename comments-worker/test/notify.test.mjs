@@ -1,0 +1,229 @@
+// Notifications + signed moderation links, against real SQLite (node:sqlite) loaded
+// from schema.sql, and a scripted fake SMTP server. No network, no Cloudflare.
+import { test } from "node:test"
+import assert from "node:assert/strict"
+import { readFileSync } from "node:fs"
+import { DatabaseSync } from "node:sqlite"
+import worker from "../src/index.js"
+import { buildMessage, sendMail } from "../src/mail.js"
+
+// D1's API surface the worker uses, over an in-memory SQLite.
+function d1() {
+  const db = new DatabaseSync(":memory:")
+  db.exec(readFileSync(new URL("../schema.sql", import.meta.url), "utf8"))
+  return {
+    raw: db,
+    prepare(sql) {
+      let args = []
+      const s = {
+        bind(...a) {
+          args = a
+          return s
+        },
+        all: async () => ({ results: db.prepare(sql).all(...args) }),
+        first: async () => db.prepare(sql).get(...args) ?? null,
+        run: async () => {
+          const r = db.prepare(sql).run(...args)
+          return { meta: { changes: Number(r.changes), last_row_id: Number(r.lastInsertRowid) } }
+        },
+      }
+      return s
+    },
+  }
+}
+
+// Speaks just enough SMTP; records each accepted message as { rcpt, subject, text, headers }.
+function fakeSmtp(pass = "pw") {
+  const sent = []
+  const connect = () => {
+    let push, pending = "", inData = false, data = "", rcpt
+    const readable = new ReadableStream({
+      start(c) {
+        push = (s) => c.enqueue(new TextEncoder().encode(s))
+        push("220 fake\r\n")
+      },
+    })
+    const writable = new WritableStream({
+      write(chunk) {
+        pending += new TextDecoder().decode(chunk)
+        let i
+        while ((i = pending.indexOf("\r\n")) >= 0) {
+          const line = pending.slice(0, i)
+          pending = pending.slice(i + 2)
+          if (inData) {
+            if (line === ".") {
+              inData = false
+              sent.push(parse(rcpt, data))
+              push("250 queued\r\n")
+            } else data += line + "\r\n"
+          } else if (line.startsWith("EHLO")) push("250-fake\r\n250 AUTH PLAIN\r\n")
+          else if (line.startsWith("AUTH PLAIN"))
+            push(Buffer.from(line.slice(11), "base64").toString() === `\0me@x.io\0${pass}` ? "235 ok\r\n" : "535 bad creds\r\n")
+          else if (line.startsWith("RCPT TO:<")) (rcpt = line.slice(9, -1)), push("250 ok\r\n")
+          else if (line === "DATA") (inData = true), (data = ""), push("354 go\r\n")
+          else push("250 ok\r\n")
+        }
+      },
+    })
+    return { readable, writable, close() {} }
+  }
+  return { sent, connect }
+}
+
+function parse(rcpt, data) {
+  const [head, ...rest] = data.split("\r\n\r\n")
+  const headers = Object.fromEntries(head.split("\r\n").map((l) => [l.split(": ")[0], l.slice(l.indexOf(": ") + 2)]))
+  const subject = Buffer.from(headers.Subject.match(/B\?(.*)\?=/)[1], "base64").toString()
+  const text = Buffer.from(rest.join("").replace(/\r\n/g, ""), "base64").toString()
+  return { rcpt, subject, text, headers }
+}
+
+function setup() {
+  const smtp = fakeSmtp()
+  const DB = d1()
+  const env = {
+    DB,
+    ALLOWED_ORIGINS: "https://site.io",
+    IP_SALT: "s",
+    MOD_SECRET: "k",
+    SMTP_USER: "me@x.io",
+    SMTP_PASS: "pw",
+    NOTIFY_TO: "owner@x.io",
+    SITE_URL: "https://site.io/mp",
+    SMTP_CONNECT: smtp.connect,
+  }
+  const pending = []
+  const ctx = { waitUntil: (p) => pending.push(p) }
+  const call = async (method, url, body) => {
+    const r = await worker.fetch(
+      new Request(url.startsWith("http") ? url : "https://api.io" + url, {
+        method,
+        headers: { Origin: "https://site.io", "CF-Connecting-IP": String(Math.random()), "Content-Type": "application/json" },
+        ...(body ? { body: JSON.stringify(body) } : {}),
+      }),
+      env,
+      ctx,
+    )
+    await Promise.all(pending.splice(0))
+    return r
+  }
+  const links = (text) => Object.fromEntries([...text.matchAll(/(\w+):\s+(https:\S+)/g)].map((m) => [m[1], m[2]]))
+  return { env, DB, smtp, call, links }
+}
+
+test("a new comment emails the owner approve/delete links; the email is stored, never served", async () => {
+  const { DB, smtp, call, links } = setup()
+  const r = await call("POST", "/api/comments", { slug: "musings/zen", author: "Ana", body: "Lovely — ευχαριστώ", email: "Ana@Ex.com " })
+  assert.equal(r.status, 201)
+  assert.equal(DB.raw.prepare("SELECT email FROM comments").get().email, "ana@ex.com")
+
+  assert.equal(smtp.sent.length, 1)
+  const m = smtp.sent[0]
+  assert.equal(m.rcpt, "owner@x.io")
+  assert.equal(m.subject, "New comment on musings/zen from Ana")
+  assert.match(m.text, /Lovely — ευχαριστώ/)
+  assert.match(m.text, /https:\/\/site\.io\/mp\/musings\/zen/)
+  assert.deepEqual(Object.keys(links(m.text)), ["Approve", "Delete"])
+
+  DB.raw.prepare("UPDATE comments SET approved = 1").run()
+  const served = await (await call("GET", "/api/comments?slug=musings/zen")).json()
+  assert.equal(served.comments.length, 1)
+  assert.ok(!("email" in served.comments[0]), "email must never reach the page")
+})
+
+test("a malformed email is rejected and nothing is stored or sent", async () => {
+  const { DB, smtp, call } = setup()
+  for (const email of ["nope", "a b@c.d", "a@b", "<a@b.c>", "x".repeat(250) + "@b.cd"]) {
+    const r = await call("POST", "/api/comments", { slug: "s", author: "A", body: "B", email })
+    assert.equal(r.status, 400, email)
+  }
+  assert.equal(DB.raw.prepare("SELECT COUNT(*) AS n FROM comments").get().n, 0)
+  assert.equal(smtp.sent.length, 0)
+})
+
+test("GET on a moderation link only shows a button; POST does it; a second approve emails nobody", async () => {
+  const { DB, smtp, call, links } = setup()
+  await call("POST", "/api/comments", { slug: "s", author: "A", body: "first" })
+  const { Approve } = links(smtp.sent[0].text)
+
+  const g = await call("GET", Approve)
+  assert.equal(g.status, 200)
+  assert.match(await g.text(), /<form method="post">/)
+  assert.equal(DB.raw.prepare("SELECT approved FROM comments").get().approved, 0, "GET must not approve")
+
+  assert.equal((await call("POST", Approve)).status, 200)
+  assert.equal(DB.raw.prepare("SELECT approved FROM comments").get().approved, 1)
+
+  const before = smtp.sent.length
+  await call("POST", Approve)
+  assert.equal(smtp.sent.length, before)
+})
+
+test("tampered or cross-action signatures are refused", async () => {
+  const { DB, smtp, call, links } = setup()
+  await call("POST", "/api/comments", { slug: "s", author: "A", body: "x" })
+  const { Approve, Delete } = links(smtp.sent[0].text)
+  const sig = new URL(Approve).searchParams.get("s")
+  for (const bad of [
+    Approve.replace(/s=\w+/, "s=" + "0".repeat(64)),
+    Approve.replace("id=1", "id=2"),
+    Delete.replace(/s=\w+/, "s=" + sig), // approve's signature on a delete
+    Approve.replace(/&s=\w+/, ""),
+  ]) {
+    assert.equal((await call("POST", bad)).status, 403, bad)
+  }
+  assert.equal(DB.raw.prepare("SELECT COUNT(*) AS n FROM comments WHERE approved = 0").get().n, 1)
+})
+
+test("approval emails each other approved commenter on the page once, with a working unsubscribe", async () => {
+  const { DB, smtp, call, links } = setup()
+  const seed = DB.raw.prepare(
+    "INSERT INTO comments (slug, author, body, ip_hash, created_at, approved, email) VALUES (?, ?, ?, 'h', 0, ?, ?)",
+  )
+  seed.run("p", "B", "b1", 1, "b@x.io")
+  seed.run("p", "B", "b2", 1, "b@x.io") // two comments, one email
+  seed.run("p", "C", "c", 1, null) // no email
+  seed.run("p", "D", "spam", 0, "d@x.io") // never approved
+  seed.run("p", "E", "e", 1, "e@x.io") // same address as the new commenter
+  seed.run("other", "F", "f", 1, "f@x.io") // different page
+
+  await call("POST", "/api/comments", { slug: "p", author: "Eve", body: "new one", email: "e@x.io" })
+  await call("POST", links(smtp.sent.at(-1).text).Approve)
+
+  const thread = smtp.sent.filter((m) => m.rcpt !== "owner@x.io")
+  assert.deepEqual(thread.map((m) => m.rcpt), ["b@x.io"])
+  assert.match(thread[0].text, /Eve left a new comment/)
+  assert.match(thread[0].headers["List-Unsubscribe"], /a=unsub/)
+
+  const { Unsubscribe } = links(thread[0].text)
+  assert.equal((await call("POST", Unsubscribe)).status, 200)
+  assert.equal(DB.raw.prepare("SELECT COUNT(*) AS n FROM comments WHERE email = 'b@x.io'").get().n, 0)
+  assert.equal(DB.raw.prepare("SELECT email FROM comments WHERE slug = 'other'").get().email, "f@x.io", "unsubscribe is per page")
+})
+
+test("delete removes the comment", async () => {
+  const { DB, smtp, call, links } = setup()
+  await call("POST", "/api/comments", { slug: "s", author: "A", body: "x" })
+  await call("POST", links(smtp.sent[0].text).Delete)
+  assert.equal(DB.raw.prepare("SELECT COUNT(*) AS n FROM comments").get().n, 0)
+})
+
+test("without SMTP_PASS comments still post and nothing is mailed", async () => {
+  const { env, smtp, call } = setup()
+  delete env.SMTP_PASS
+  assert.equal((await call("POST", "/api/comments", { slug: "s", author: "A", body: "x" })).status, 201)
+  assert.equal(smtp.sent.length, 0)
+})
+
+test("bad SMTP credentials reject instead of silently passing", async () => {
+  const smtp = fakeSmtp("right")
+  await assert.rejects(
+    sendMail({ SMTP_USER: "me@x.io", SMTP_PASS: "wrong", SMTP_CONNECT: smtp.connect }, { to: "a@b.c", subject: "s", text: "t" }),
+    /SMTP: 535/,
+  )
+})
+
+test("header injection through the subject is flattened", () => {
+  const raw = buildMessage({ from: "me@x.io", to: "a@b.c", subject: "hi\r\nBcc: victim@x.io", text: "t" })
+  assert.ok(!/^Bcc:/m.test(raw))
+})

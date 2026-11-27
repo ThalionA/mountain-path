@@ -11,5 +11,13 @@ database_id = "24984a99-13c8-4e49-91bc-006fcbe2796f"
 # Comma-separated. Add your custom domain here when you buy one.
 ALLOWED_ORIGINS = "https://thaliona.github.io,http://localhost:8080"
 
-# IP_SALT is a secret, not a var. Set it with:
-#   wrangler secret put IP_SALT
+# Comment notifications go out through this Gmail account (SMTP, port 465).
+SMTP_USER = "mountainpath.theo@gmail.com"
+NOTIFY_TO = "mountainpath.theo@gmail.com"
+SITE_URL = "https://thaliona.github.io/mountain-path"
+
+# Secrets, not vars. Set each with `npx wrangler secret put NAME`:
+#   IP_SALT     openssl rand -hex 32
+#   MOD_SECRET  openssl rand -hex 32   (signs approve/delete/unsubscribe links)
+#   SMTP_PASS   a Gmail app password for SMTP_USER
+# Mail stays off until both MOD_SECRET and SMTP_PASS exist.

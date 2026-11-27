@@ -219,6 +219,7 @@ plugins:
     options:
       apiUrl: "https://mountainpath-comments.theoamvr.workers.dev"
       title: Comments
+      buttondown: theoamvr  # subscribe box above the comments; "" hides it
     layout:
       position: afterBody
       priority: 10
@@ -227,7 +228,9 @@ plugins:
     options:
       links:
         Email: mailto:mountainpath.theo@gmail.com
+        Substack: https://theoamvro.substack.com
         YouTube: https://www.youtube.com/@theoamvr
+        Newsletter: https://buttondown.com/theoamvr
         RSS: https://thaliona.github.io/mountain-path/index.xml
   - source: github:quartz-community/recent-notes
     enabled: true

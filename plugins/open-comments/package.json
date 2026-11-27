@@ -29,13 +29,17 @@
     "defaultEnabled": false,
     "defaultOptions": {
       "apiUrl": "",
-      "title": "Comments"
+      "title": "Comments",
+      "buttondown": ""
     },
     "optionSchema": {
       "apiUrl": {
         "type": "string"
       },
       "title": {
+        "type": "string"
+      },
+      "buttondown": {
         "type": "string"
       }
     },

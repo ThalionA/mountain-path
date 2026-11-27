@@ -11,6 +11,14 @@ This is a working notebook — a place to publish a curated subset of the notes 
 
 The framing is "the mountain path" because most of what I care about — research, alpinism, strength, reading books — is a path, a process, rather than an endpoint (summit). A song that feels quite fitting is ["I'm the Mountain" by Stoned Jesus](https://www.youtube.com/results?search_query=stoned+jesus+i%27m+the+mountain). In my mind, it describes exactly the process of "scaling oneself", self-improvement/discovery/actualisation to put it in less flowery terms. 
 
+## Start here
+A few representative pieces from across the notebook:
+- [[side-projects/the-clock-not-the-board|The clock, not the board]] — I put six years of my blitz games (118,151 positions) through Stockfish expecting a tactical hole, and found I blunder most on the moves I think longest about.
+- [[musings/comfort-creep|Comfort Creep]] — Hedonic adaptation understood through neural gain control, Weber's law, and the problem of maintaining dynamic range with finite response levels.
+- [[musings/zen-in-the-art-of-climbing|Zen in the art of climbing]] — On the trap of grading rocks, wu wei, and why our best climbing performances are the ones where the "I" disappears.
+- [[expeditions/Alps 2026/alps2026|Alps 2026]] — Our first self-guided Alpine trip in the Walliser Alps and Monte Rosa (plus the full [[expeditions/Alps 2026/alps2026-costs|cost breakdown]]).
+- [[training/logs/index|Monthly training logs]] — Quantified retrospectives across climbing, running, lifting, and recovery telemetry.
+
 ## Sections
 - [[training/index|Training and Nutrition]] — climbing, lifting, running, nutrition. Logs, analyses, and the lessons I extract from them. 
 - [[expeditions/index|Expeditions]] — goals and plans. Alpine objectives, projects, training blocks built around them.
@@ -23,7 +31,7 @@ The framing is "the mountain path" because most of what I care about — researc
 
 
 ## A note on completeness
-Most pages here are stubs, drafts, or work-in-progress. Some sections (book club, YouTube) start with placeholder content while I work out what to pull from my private notes. Expect the site to fill out over time.
+Many pages here are working notes, drafts, or evolving syntheses pulled from my private vaults; I keep them dated because I expect to disagree with past-me as I learn more. Longer, finished essays also go out on my Substack, [The Mountain Path](https://theoamvro.substack.com).
 
 ## Contact
-If anything here is useful, wrong, or worth a conversation — climbing, training, neuroscience, or otherwise — write to [mountainpath.theo@gmail.com](mailto:mountainpath.theo@gmail.com).
+If you are chewing on similar problems — systems neuroscience, probabilistic inference in the brain, climbing and endurance training, or how to use AI without letting our own thinking atrophy — I would love to hear from you. Leave a comment on any page or write to [mountainpath.theo@gmail.com](mailto:mountainpath.theo@gmail.com).

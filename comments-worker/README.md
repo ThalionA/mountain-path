@@ -20,17 +20,44 @@ npx wrangler deploy
 `wrangler deploy` prints the worker URL. Put it in `quartz.config.yaml` under the
 `./plugins/open-comments` entry as `apiUrl`, and set `enabled: true`.
 
+## Email notifications (added 2026-10-09)
+
+Mail goes out over Gmail SMTP as `SMTP_USER` (see `wrangler.toml`). No domain needed.
+
+1. On the `SMTP_USER` Google account: turn on 2-Step Verification, then create an
+   app password at <https://myaccount.google.com/apppasswords>.
+2. Set the two secrets, then migrate and deploy, in this order:
+
+```bash
+npx wrangler secret put SMTP_PASS                              # paste the app password
+openssl rand -hex 32 | npx wrangler secret put MOD_SECRET
+npx wrangler d1 execute mountainpath-comments --remote --file=./migrations/0001_email.sql
+npx wrangler deploy
+```
+
+Mail stays off until both secrets exist, so comments keep working throughout.
+
+- **You** get an email per new comment, with Approve / Delete links.
+- **Commenters** who leave an (optional) email get one when another comment on the
+  same page is approved. Only addresses on approved comments are ever mailed; every
+  mail has a one-click unsubscribe, which also deletes the stored address for that page.
+- Links are HMAC-signed with `MOD_SECRET`. Opening one shows a confirm button; nothing
+  changes until you press it, so mail-client link scanners can't approve anything.
+- Send failures are logged, never block the comment: `npx wrangler tail`.
+
 ## Tests
 
 ```bash
 npm test
 ```
 
-17 tests against a stubbed D1 — no Cloudflare account or network needed.
+26 tests: a stubbed D1, plus real SQLite (`node:sqlite`) loaded from `schema.sql` and a
+fake SMTP server for the notification paths. No Cloudflare account or network needed.
 
 ## Moderation
 
 Nothing appears on the site until you approve it — `approved` defaults to `0`.
+Normally you approve from the notification email. The wrangler commands still work:
 
 ```bash
 # See what's waiting
@@ -58,9 +85,8 @@ npx wrangler d1 execute mountainpath-comments --remote \
 ## Not in v1
 
 - Turnstile (add if bots get through the honeypot)
-- Threading / replies
-- Email notification on a new comment
-- A web moderation UI — it's `wrangler` commands for now
+- Threading / replies (follow-up emails cover "someone answered")
+- A moderation dashboard — approve from the email, or use `wrangler`
 
 ## When you move to a custom domain
 

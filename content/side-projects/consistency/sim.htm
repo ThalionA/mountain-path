@@ -1,0 +1,410 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Consistency, simulated</title>
+<meta name="description" content="An interactive toy of training — stimulus, fatigue, adaptation, decay — where your capacity and your sessions grow together, and what that says about missing sessions and doing too much.">
+<style>
+  :root {
+    --bg: #f3f2ee; --line: #dcdad4; --muted: #878680; --text: #3a3a3a; --head: #1a1a1a;
+    --accent: #2d5a5f; --accent2: #6b8d8d; --hl: rgba(45,90,95,.10); --card: #ffffff;
+    --fit: #2d5a5f; --fat: #c2571a; --perf: #1a1a1a; --good: #3c7a3c; --bad: #a65d1a; --third: #7a5ea8;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #161617; --line: #2a2b2c; --muted: #6b6a66; --text: #cfcec9; --head: #ebebec;
+      --accent: #7da8a8; --accent2: #4d7878; --hl: rgba(125,168,168,.10); --card: #1f2021;
+      --fit: #7da8a8; --fat: #e8895a; --perf: #ebebec; --good: #7cc27c; --bad: #e0a56a; --third: #b39ddb;
+      color-scheme: dark;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #161617; --line: #2a2b2c; --muted: #6b6a66; --text: #cfcec9; --head: #ebebec;
+    --accent: #7da8a8; --accent2: #4d7878; --hl: rgba(125,168,168,.10); --card: #1f2021;
+    --fit: #7da8a8; --fat: #e8895a; --perf: #ebebec; --good: #7cc27c; --bad: #e0a56a; --third: #b39ddb;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.6 -apple-system, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; }
+  body { padding: 16px; max-width: 900px; margin: 0 auto; }
+  h1 { color: var(--head); font-size: 1.8rem; margin: 0 0 6px; letter-spacing: -.01em; }
+  h2 { color: var(--head); font-size: 1.15rem; margin: 0 0 4px; }
+  h3 { color: var(--head); font-size: .95rem; margin: 14px 0 6px; }
+  p { margin: 0 0 10px; }
+  .lede { color: var(--muted); margin-bottom: 22px; font-size: 1.02rem; }
+  .panel { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px 20px; margin-bottom: 18px; }
+  .step { font-size: .72rem; text-transform: uppercase; letter-spacing: .09em; color: var(--accent); font-weight: 700; margin-bottom: 2px; }
+  .sub { color: var(--muted); margin-bottom: 12px; }
+  .ctrl { display: flex; flex-wrap: wrap; gap: 14px 22px; align-items: center; margin: 12px 0 4px; }
+  .ctrl label { font-size: .85rem; color: var(--muted); display: block; margin-bottom: 2px; }
+  .ctrl b { color: var(--head); font-variant-numeric: tabular-nums; }
+  input[type=range] { width: 190px; accent-color: var(--accent); vertical-align: middle; }
+  select { font: inherit; color: var(--text); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 5px 8px; }
+  button { font: inherit; font-weight: 600; color: #fff; background: var(--accent); border: 0; border-radius: 8px; padding: 7px 13px; cursor: pointer; }
+  button.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  svg.chart { width: 100%; height: auto; display: block; margin-top: 6px; }
+  svg.chart text { font: 11px -apple-system, "Segoe UI", Inter, Roboto, Helvetica, Arial, sans-serif; fill: var(--muted); }
+  .grid { stroke: var(--line); stroke-width: 1; }
+  .zero { stroke: var(--muted); stroke-width: 1; stroke-dasharray: 3 3; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: .82rem; color: var(--muted); margin: 8px 0 0; }
+  .legend span::before { content: ''; display: inline-block; width: 16px; height: 3px; margin-right: 6px; vertical-align: middle; background: currentColor; }
+  .verdict { margin-top: 12px; padding: 12px 14px; background: var(--bg); border-left: 4px solid var(--accent); border-radius: 8px; font-size: .96rem; color: var(--head); }
+  .nums { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 12px; }
+  .num { background: var(--bg); border-radius: 8px; padding: 10px 12px; }
+  .num .v { font-size: 1.5rem; font-weight: 800; color: var(--head); font-variant-numeric: tabular-nums; line-height: 1.15; }
+  .num .l { font-size: .75rem; color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; font-size: .86rem; font-variant-numeric: tabular-nums; margin-top: 8px; }
+  th, td { padding: 6px 8px; border-bottom: 1px solid var(--line); text-align: right; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; }
+  .note { font-size: .86rem; color: var(--muted); }
+  details summary { cursor: pointer; color: var(--accent); font-weight: 600; }
+  footer { color: var(--muted); font-size: .82rem; margin-top: 22px; }
+  a { color: var(--accent); }
+  .tw { overflow-x: auto; }
+  @media (max-width: 620px) { body { padding: 11px; } input[type=range] { width: 150px; } }
+</style>
+</head>
+<body>
+
+<h1>Consistency, simulated</h1>
+<p class="lede">Training is two things at once: you get fitter slowly and tired quickly. What makes it compound is that both ends move — as your capacity grows, so does the session you can do, and a bigger session on a bigger athlete moves them further still. This page simulates that so you can push it around.</p>
+
+<div class="panel">
+  <div class="step">1 · the mechanism</div>
+  <h2>One session</h2>
+  <p class="sub">A session costs fatigue immediately and returns capacity slowly. Subtract one from the other and you get the dip, then the rise above where you started, then the slow slide back. Everything else on this page is this picture, repeated.</p>
+  <div class="ctrl">
+    <div><label>How hard, against what you can currently handle: <b id="p1hardV">1.0</b>×</label><input type="range" id="p1hard" min="0.3" max="2.5" step="0.1" value="1"></div>
+    <div><label>Fatigue clears in <b id="p1tauV">3.5</b> days</label><input type="range" id="p1tau" min="1" max="8" step="0.5" value="3.5"></div>
+  </div>
+  <div id="p1chart"></div>
+  <div class="legend"><span style="color:var(--fit)">capacity</span><span style="color:var(--fat)">fatigue</span><span style="color:var(--perf)">what you could show today</span></div>
+  <div class="verdict" id="p1v"></div>
+</div>
+
+<div class="panel">
+  <div class="step">2 · spacing</div>
+  <h2>When to do the next one</h2>
+  <p class="sub">Now a second session. Slide it along the calendar and watch where it lands: into the hole, into the window, or so late that the first one has already leaked away.</p>
+  <div class="ctrl">
+    <div><label>Days between sessions <b id="p2gapV">4</b></label><input type="range" id="p2gap" min="1" max="30" value="4"></div>
+  </div>
+  <div id="p2chart"></div>
+  <div class="legend"><span style="color:var(--fit)">capacity</span><span style="color:var(--fat)">fatigue</span><span style="color:var(--perf)">what you could show</span></div>
+  <div class="verdict" id="p2v"></div>
+</div>
+
+<div class="panel">
+  <div class="step">3 · compounding</div>
+  <h2>A year of turning up</h2>
+  <p class="sub">Four sessions a week for a year, each pitched at what the athlete can handle <i>that week</i> — so the sessions grow as the athlete does. Two others miss exactly the same fraction: one loses the odd day, the other loses them in blocks.</p>
+  <div class="ctrl">
+    <div><label>Sessions missed <b id="p3missV">20</b> %</label><input type="range" id="p3miss" min="0" max="60" step="5" value="20"></div>
+    <div><label>Absences arrive in blocks of <b id="p3gapV">28</b> days</label><input type="range" id="p3gap" min="2" max="56" step="2" value="28"></div>
+    <div><label for="p3mode">Coming back after time off, they train</label>
+      <select id="p3mode"><option value="progressive">at what they can handle now</option><option value="fixed">at the loads they used to do</option></select></div>
+  </div>
+  <div id="p3chart"></div>
+  <div class="legend"><span style="color:var(--fit)">never misses</span><span style="color:var(--third)">misses scattered days</span><span style="color:var(--fat)">misses in blocks</span></div>
+  <div class="nums" id="p3nums"></div>
+  <div class="verdict" id="p3v"></div>
+</div>
+
+<div class="panel">
+  <div class="step">4 · the other way to fail</div>
+  <h2>Too much, too fast</h2>
+  <p class="sub">Missing sessions is the failure everyone worries about. This is the one that ends seasons. Twelve weeks, four sessions a week, at whatever hardness you choose relative to what the athlete can take.</p>
+  <div class="ctrl">
+    <div><label>Every session at <b id="p4hardV">1.0</b>× what they can handle</label><input type="range" id="p4hard" min="0.4" max="2.6" step="0.1" value="1"></div>
+    <div><label><input type="checkbox" id="p4risk" checked> allow injury or illness</label></div>
+  </div>
+  <div id="p4chart"></div>
+  <div class="legend"><span style="color:var(--perf)">capacity after twelve weeks</span><span style="color:var(--good)">the hardness you chose</span></div>
+  <div class="nums" id="p4nums"></div>
+  <div class="verdict" id="p4v"></div>
+</div>
+
+<div class="panel">
+  <div class="step">5 · your turn</div>
+  <h2>Build a programme</h2>
+  <p class="sub">Everything at once. The dashed line is the same programme with nothing missed, so you can always see what you gave up.</p>
+  <div class="ctrl">
+    <div><label>Weeks <b id="sWeeksV">52</b></label><input type="range" id="sWeeks" min="8" max="156" value="52"></div>
+    <div><label>Sessions per week <b id="sFreqV">4</b></label><input type="range" id="sFreq" min="1" max="7" value="4"></div>
+    <div><label>Session hardness <b id="sHardV">1.0</b>×</label><input type="range" id="sHard" min="0.4" max="2.4" step="0.1" value="1"></div>
+    <div><label>Hardness added per week <b id="sRampV">0.0</b> %</label><input type="range" id="sRamp" min="0" max="4" step="0.2" value="0"></div>
+  </div>
+  <div class="ctrl">
+    <div><label>Sessions missed <b id="sMissV">15</b> %</label><input type="range" id="sMiss" min="0" max="60" step="5" value="15"></div>
+    <div><label>Off-spell length <b id="sSpellV">14</b> d</label><input type="range" id="sSpell" min="0" max="56" step="2" value="14"></div>
+    <div><label>Planned break <b id="sBreakV">0</b> wk</label><input type="range" id="sBreak" min="0" max="8" value="0"></div>
+    <div><label for="sMode">Coming back, train</label>
+      <select id="sMode"><option value="progressive">at today's level</option><option value="fixed">at the old loads</option></select></div>
+    <div><label><input type="checkbox" id="sRisk" checked> injury or illness</label></div>
+    <div><label>&nbsp;</label><button class="ghost" id="sReroll">Different luck</button></div>
+  </div>
+  <div id="sChart"></div>
+  <div class="legend"><span style="color:var(--fit)">your capacity</span><span style="color:var(--fat)">fatigue</span><span style="color:var(--muted)">the same programme, never missed</span></div>
+  <div class="nums" id="sNums"></div>
+  <div class="verdict" id="sV"></div>
+</div>
+
+<div class="panel">
+  <div class="step">what came out of it</div>
+  <h2>What this thing actually says</h2>
+  <ul>
+    <li><b>Consistency compounds because both ends move.</b> A year of turning up four times a week raises capacity by about 80 %, and the session that produced the last of that gain is 80 % bigger than the one that produced the first. That is the engine, and it only runs while you keep feeding it.</li>
+    <li><b>Where you plateau is set by the average dose. How far you fall is set by the pattern.</b> Miss a fifth of your sessions and you keep roughly 92 % of the gain whether you lose them one at a time or in month-long blocks — but the blocked athlete's worst day of the year is far below the other's. The finish converges. The floor does not.</li>
+    <li><b>Coming back at the loads you used to do is the expensive mistake.</b> Same missed sessions, but returning to your old numbers rather than your current ones turns 90 % of the gain into about 72 %, because each of those sessions asks more than you can absorb and buys fatigue instead of fitness.</li>
+    <li><b>Doing too much is still worse than doing too little.</b> Training every session far above what you can absorb does much more work for less capacity, and collects setbacks on the way. There is no equivalent way to fail by being slightly lazy.</li>
+  </ul>
+  <p>So the case for consistency is not that one missed session is a catastrophe. It is that turning up regularly is what lets the sessions keep growing, keeps your worst day close to your best, and keeps you clear of the two expensive corrections: the long hole, and the enthusiastic return that follows it.</p>
+</div>
+
+<div class="panel">
+  <details>
+    <summary>The model, what it reproduces, and where it should not be trusted</summary>
+    <div style="margin-top:10px">
+      <p class="note">Two quantities. <b>Capacity</b> is what you can currently handle; it leaks slowly when unused. <b>Fatigue</b> is measured in sessions — one unit is "one normal session ago" — and clears in a few days. A session asks for work, but what matters is that work <i>relative to your capacity today</i>: the ratio adds to fatigue, and adds to capacity in proportion to your current capacity, to how fresh you were, and to how far you still are from your ceiling. That multiplication by current capacity is what makes it compound: a fitter athlete's normal session is objectively bigger, so it moves them further.</p>
+      <h3>This is the second version, and the first was wrong</h3>
+      <p class="note">The first version fixed the size of a session in absolute units. Its consistent athlete plateaued after <b>eight weeks</b> and gained 13 % over the following two years, because a session that never grows becomes a smaller and smaller ask as you adapt. With nothing left to gain, missing sessions cost almost nothing, and the page concluded that consistency barely mattered. That was an artefact of a missing mechanism — progressive overload — not a finding, and it was published in that state before a reader pointed at it.</p>
+      <h3>What it reproduces, and I checked</h3>
+      <div class="tw"><table id="checks"></table></div>
+      <h3>What it does not know</h3>
+      <p class="note">It has no idea what kind of training you did, so intervals, long runs and heavy squats are the same event at different sizes. No sleep, no food, no stress, no age, no weather, and no skill — and skill is most of what improves in a technical sport. Fatigue is one number when your tendons, your nervous system and your immune system all keep separate books. The injury draw is a coin weighted by how far a session exceeds what you are prepared for, which is a caricature of something genuinely complicated. Every number here is a shape, not a prediction.</p>
+    </div>
+  </details>
+</div>
+
+<footer><a href="../why-consistency-wins">← The Mountain Path</a> · Related: <a href="../../training/consistency">Consistency</a> · <a href="../kilian/profile.htm">Trail Profile</a></footer>
+
+<script src="model.js"></script>
+<script>
+(function () {
+  'use strict';
+  const $ = id => document.getElementById(id);
+  const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  const HURT = 0.015;   // calibrated: no setbacks at a sane dose, ~2 a year at a reckless one
+
+  /* ------------------------------------------------------------- chart */
+  function chart(el, cfg) {
+    const W = 900, H = cfg.h || 260, padL = 46, padR = 14, padT = 12, padB = 30;
+    const all = cfg.series.flatMap(s => s.points.map(p => p.y)).filter(Number.isFinite);
+    if (!all.length) { el.innerHTML = ''; return; }
+    let lo = cfg.ymin != null ? cfg.ymin : Math.min(...all), hi = cfg.ymax != null ? cfg.ymax : Math.max(...all);
+    if (hi === lo) hi = lo + 1;
+    const pad = (hi - lo) * 0.08; lo -= pad; hi += pad;
+    const xs = cfg.series.flatMap(s => s.points.map(p => p.x));
+    const x0 = cfg.xmin != null ? cfg.xmin : Math.min(...xs), x1 = cfg.xmax != null ? cfg.xmax : Math.max(...xs);
+    const X = x => padL + (W - padL - padR) * (x1 > x0 ? (x - x0) / (x1 - x0) : 0.5);
+    const Y = y => padT + (H - padT - padB) * (1 - (y - lo) / (hi - lo));
+    let g = '';
+    for (let i = 0; i <= 4; i++) { const v = lo + (hi - lo) * i / 4, y = Y(v);
+      g += `<line class="grid" x1="${padL}" x2="${W - padR}" y1="${y}" y2="${y}"/><text x="${padL - 6}" y="${y + 4}" text-anchor="end">${(cfg.yfmt || (v => v.toFixed(0)))(v)}</text>`; }
+    if (lo < 0 && hi > 0) g += `<line class="zero" x1="${padL}" x2="${W - padR}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+    let lastX = -1e9;
+    for (const t of (cfg.xticks || [])) { const px = X(t.x); if (px - lastX < 62) continue; lastX = px;
+      g += `<text x="${Math.min(px, W - 22)}" y="${H - padB + 17}" text-anchor="middle">${t.t}</text>`; }
+    for (const m of (cfg.marks || [])) g += `<line x1="${X(m.x)}" x2="${X(m.x)}" y1="${padT}" y2="${H - padB}" stroke="${m.color || css('--muted')}" stroke-width="${m.w || 1}" stroke-dasharray="${m.dash || '4 4'}" opacity=".85"/>` +
+      (m.label ? `<text x="${X(m.x) + 4}" y="${padT + 12}" fill="${m.color || css('--muted')}">${m.label}</text>` : '');
+    for (const s of cfg.series) {
+      const pts = s.points.filter(p => Number.isFinite(p.y));
+      if (!pts.length) continue;
+      const d = pts.map((p, i) => (i ? 'L' : 'M') + X(p.x).toFixed(1) + ' ' + Y(p.y).toFixed(1)).join(' ');
+      if (s.area) g += `<path d="${d} L ${X(pts[pts.length - 1].x).toFixed(1)} ${Y(lo).toFixed(1)} L ${X(pts[0].x).toFixed(1)} ${Y(lo).toFixed(1)} Z" fill="${s.color}" opacity=".12"/>`;
+      g += `<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.width || 2}"${s.dashed ? ' stroke-dasharray="6 5"' : ''} stroke-linejoin="round"/>`;
+    }
+    el.innerHTML = `<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="${cfg.label || 'chart'}">${g}</svg>`;
+  }
+  const days = arr => Array.from(arr).map((v, i) => ({ x: i, y: v }));
+  const roll = (arr, w) => { const n = arr.length, half = w >> 1, out = [];
+    for (let i = 0; i < n; i++) { let s = 0, c = 0;
+      for (let j = Math.max(0, i - half); j <= Math.min(n - 1, i + half); j++) { s += arr[j]; c++; }
+      out.push({ x: i, y: s / c }); } return out; };
+  const ticks = n => { const t = [], step = n > 400 ? 13 : n > 180 ? 8 : n > 90 ? 4 : 1;
+    for (let w = 0; w * 7 <= n; w += step) t.push({ x: w * 7, t: n > 90 ? 'wk ' + w : 'd' + w * 7 }); return t; };
+
+  /* --------------------------------------------------------- 1: one session */
+  function p1() {
+    const hard = +$('p1hard').value, tauH = +$('p1tau').value;
+    $('p1hardV').textContent = hard.toFixed(1); $('p1tauV').textContent = tauH.toFixed(1);
+    const n = 60, plan = new Array(n).fill(0); plan[2] = hard;
+    const r = TRAIN.simulate(plan, { tauH, startC: 160 });
+    const base = r.form[1];
+    let dip = 2, peak = 2, back = -1;
+    for (let i = 2; i < n; i++) { if (r.form[i] < r.form[dip]) dip = i; if (r.form[i] > r.form[peak]) peak = i;
+      if (back < 0 && i > 3 && r.form[i] >= base) back = i; }
+    chart($('p1chart'), { h: 250, series: [
+      { points: days(r.C), color: css('--fit'), width: 1.8 },
+      { points: days(r.h).map(p => ({ x: p.x, y: base + p.y * 6 })), color: css('--fat'), width: 1.6 },
+      { points: days(r.form), color: css('--perf'), width: 2.6, area: true } ],
+      marks: [{ x: 2, label: 'session', color: css('--accent') }, { x: peak, label: 'best day', color: css('--good'), dash: '2 3' }],
+      xticks: ticks(n), label: 'response to one session' });
+    // the bump from THIS session, measured against doing nothing — not the capacity
+    // left after sixty days of detraining, which is what a naive endpoint would give
+    const nothing = TRAIN.simulate(new Array(n).fill(0), { tauH, startC: 160 });
+    const gain = 100 * (r.C[6] - nothing.C[6]) / nothing.C[6];
+    $('p1v').innerHTML = `You are <b>below where you started</b> for ${Math.max(0, back - 2)} days, and at your best on <b>day ${peak - 2}</b>. `
+      + `This one session added <b>${gain.toFixed(2)} %</b> to your capacity — which looks like nothing, and is the point: you are looking at one two-hundredth of a year. `
+      + `Two hundred of these, each slightly bigger than the last because you are slightly bigger, is what a year of training is.`;
+  }
+
+  /* --------------------------------------------------------- 2: spacing */
+  function p2() {
+    const gap = +$('p2gap').value;
+    $('p2gapV').textContent = gap;
+    const n = 70, plan = new Array(n).fill(0); plan[2] = 1; plan[2 + gap] = 1;
+    const r = TRAIN.simulate(plan, { startC: 160 });
+    const solo = TRAIN.simulate((() => { const p = new Array(n).fill(0); p[2] = 1; return p; })(), { startC: 160 });
+    const both = r.finalC - 160, one = solo.finalC - 160;
+    const stateAtSecond = solo.form[2 + gap] - solo.form[1];
+    chart($('p2chart'), { h: 250, series: [
+      { points: days(r.C), color: css('--fit'), width: 1.8 },
+      { points: days(r.h).map(p => ({ x: p.x, y: solo.form[1] + p.y * 6 })), color: css('--fat'), width: 1.5 },
+      { points: days(r.form), color: css('--perf'), width: 2.6, area: true } ],
+      marks: [{ x: 2, color: css('--accent'), label: '1st' }, { x: 2 + gap, color: css('--accent'), label: '2nd' }],
+      xticks: ticks(n), label: 'two sessions' });
+    const extra = 100 * (both - one) / one;
+    let v;
+    if (stateAtSecond < -0.5) v = `The second session lands while you are <b>still below where you started</b>. It is not wasted — you adapt worst when tired, not never — but it returns only <b>${extra.toFixed(0)} %</b> on top of what the first session gave you.`;
+    else if (gap <= 14) v = `The second session lands after the hole has filled in, and returns <b>${extra.toFixed(0)} %</b> on top of the first. This is the window people mean by supercompensation.`;
+    else v = `You waited ${gap} days, and the first session has largely leaked away, so the second is close to starting over: <b>${extra.toFixed(0)} %</b> on top. Nothing was harmed. It simply did not add up.`;
+    $('p2v').innerHTML = v;
+  }
+
+  /* --------------------------------------------------------- 3: a year */
+  const N3 = 40;
+  function p3() {
+    const miss = +$('p3miss').value / 100, spell = +$('p3gap').value, mode = $('p3mode').value;
+    $('p3missV').textContent = (miss * 100).toFixed(0); $('p3gapV').textContent = spell;
+    const base = { weeks: 52, perWeek: 4, intensity: 1 };
+    const avg = o => { let C = 0, fl = 0;
+      for (let i = 0; i < N3; i++) { const r = TRAIN.simulate(TRAIN.programme({ ...base, ...o, seed: i + 1 }), { seed: i + 1, mode, hurtRisk: HURT });
+        C += r.finalC; fl += r.floorC; }
+      return { C: C / N3, floor: fl / N3 }; };
+    const A0 = avg({ adherence: 1 }), Asc = miss ? avg({ adherence: 1 - miss, offSpell: 0 }) : A0,
+      Abl = miss ? avg({ adherence: 1 - miss, offSpell: spell }) : A0;
+    const one = TRAIN.simulate(TRAIN.programme({ ...base, seed: 4 }), { seed: 4, mode, hurtRisk: HURT });
+    const sc = TRAIN.simulate(TRAIN.programme({ ...base, adherence: 1 - miss, offSpell: 0, seed: 4 }), { seed: 4, mode, hurtRisk: HURT });
+    const bl = TRAIN.simulate(TRAIN.programme({ ...base, adherence: 1 - miss, offSpell: spell, seed: 4 }), { seed: 4, mode, hurtRisk: HURT });
+    chart($('p3chart'), { h: 270, series: [
+      { points: roll(one.C, 7), color: css('--fit'), width: 2.4 },
+      { points: roll(sc.C, 7), color: css('--third'), width: 2 },
+      { points: roll(bl.C, 7), color: css('--fat'), width: 2 } ],
+      xticks: ticks(364), yfmt: v => v.toFixed(0), label: 'a year, three athletes' });
+    const gainPct = a => (100 * (a.C - 100) / (A0.C - 100)).toFixed(0) + ' %';
+    const floorPct = a => (100 * a.floor / A0.floor).toFixed(0) + ' %';
+    $('p3nums').innerHTML =
+      `<div class="num"><div class="v">+${(A0.C - 100).toFixed(0)} %</div><div class="l">capacity gained by never missing — the yardstick</div></div>` +
+      `<div class="num"><div class="v" style="color:var(--third)">${gainPct(Asc)}</div><div class="l">of that gain, missing ${(miss * 100).toFixed(0)} % scattered · floor ${floorPct(Asc)}</div></div>` +
+      `<div class="num"><div class="v" style="color:var(--fat)">${gainPct(Abl)}</div><div class="l">of that gain, same misses in ${spell}-day blocks · floor ${floorPct(Abl)}</div></div>`;
+    const modeNote = mode === 'fixed'
+      ? ` These two are coming back <b>at the loads they used to do</b>, which is why the blocked athlete gives up more here than on the other setting: every session after a layoff asks more than they can currently absorb, so it buys fatigue instead of fitness.`
+      : ` Both come back at what they can actually handle that week. Switch the last control to see what happens if they instead pick up where they left off.`;
+    $('p3v').innerHTML = miss === 0
+      ? `Nobody is missing anything yet. Pull the first slider. <span class="note">Note the shape even so: steep early, flattening later, because a fixed number of sessions a week eventually balances what leaks away between them. Getting past that plateau means adding dose — which is panel 4's problem.</span>`
+      : `Both athletes who miss do <b>exactly the same number of sessions</b>. Where they finish is close, because the plateau is set by the average dose. What separates them is the floor: the blocked athlete's worst day of the year sits at <b>${floorPct(Abl)}</b> of the steady athlete's, against ${floorPct(Asc)} for scattered absence.${modeNote} Averaged over ${N3} simulated years each.`;
+  }
+
+  /* --------------------------------------------------------- 4: too much */
+  function p4() {
+    const hard = +$('p4hard').value, risk = $('p4risk').checked;
+    $('p4hardV').textContent = hard.toFixed(1);
+    const opts = () => ({ seed: 5, hurtRisk: risk ? HURT : 0 });
+    const mk = h => TRAIN.simulate(TRAIN.programme({ weeks: 12, perWeek: 4, intensity: h, seed: 5 }), opts());
+    const sweep = [];
+    for (let h = 0.4; h <= 2.6001; h += 0.1) { const s = mk(h); sweep.push({ x: h, y: s.finalC }); }
+    const best = sweep.reduce((a, b) => b.y > a.y ? b : a);
+    const mine = mk(hard), sane = mk(1);
+    chart($('p4chart'), { h: 250, series: [{ points: sweep, color: css('--perf'), width: 2.6, area: true }],
+      marks: [{ x: hard, color: css('--good'), w: 2, dash: '0', label: 'you' }, { x: best.x, color: css('--muted'), label: 'best' }],
+      xticks: [0.4, 0.8, 1.2, 1.6, 2.0, 2.4].map(v => ({ x: v, t: v.toFixed(1) + '×' })), xmin: 0.4, xmax: 2.6,
+      yfmt: v => v.toFixed(0), label: 'capacity after twelve weeks against session hardness' });
+    const workRel = mine.totalWork / sane.totalWork, gainRel = (mine.finalC - 100) / (sane.finalC - 100);
+    $('p4nums').innerHTML =
+      `<div class="num"><div class="v">${workRel.toFixed(1)}×</div><div class="l">the work of training at your level</div></div>` +
+      `<div class="num"><div class="v" style="color:${gainRel >= 1 ? 'var(--good)' : 'var(--bad)'}">${(100 * gainRel).toFixed(0)} %</div><div class="l">of the capacity that buys</div></div>` +
+      `<div class="num"><div class="v">${mine.peakFatigue.toFixed(1)}</div><div class="l">peak fatigue, in sessions</div></div>` +
+      (risk ? `<div class="num"><div class="v" style="color:${mine.setbackCount ? 'var(--bad)' : 'var(--good)'}">${mine.setbackCount}</div><div class="l">setbacks in twelve weeks</div></div>` : '');
+    $('p4v').innerHTML = hard <= best.x + 0.05
+      ? `Harder helps, up to a point: the best twelve-week setting here is about <b>${best.x.toFixed(1)}×</b> what you can absorb. Below that you are leaving progress unclaimed.`
+      : `You are past the top of the curve. This block does <b>${workRel.toFixed(1)}× the work</b> of training at your level and returns <b>${(100 * gainRel).toFixed(0)} %</b> of the capacity. The extra is not lost in transit — it is spent digging a hole you then cannot adapt out of, because the first thing to fall when you are tired is your ability to benefit.`;
+  }
+
+  /* --------------------------------------------------------- 5: sandbox */
+  let seed = 11;
+  function sandbox() {
+    const weeks = +$('sWeeks').value, perWeek = +$('sFreq').value, intensity = +$('sHard').value,
+      ramp = +$('sRamp').value / 100, miss = +$('sMiss').value / 100, spell = +$('sSpell').value,
+      brk = +$('sBreak').value, mode = $('sMode').value;
+    $('sWeeksV').textContent = weeks; $('sFreqV').textContent = perWeek; $('sHardV').textContent = intensity.toFixed(1);
+    $('sRampV').textContent = (ramp * 100).toFixed(1); $('sMissV').textContent = (miss * 100).toFixed(0);
+    $('sSpellV').textContent = spell; $('sBreakV').textContent = brk;
+    const opts = { seed, mode, hurtRisk: $('sRisk').checked ? HURT : 0 };
+    const mine = TRAIN.simulate(TRAIN.programme({ weeks, perWeek, intensity, ramp, adherence: 1 - miss,
+      offSpell: spell, breakWeeks: brk, breakAt: Math.floor(weeks / 2), seed }), opts);
+    const ideal = TRAIN.simulate(TRAIN.programme({ weeks, perWeek, intensity, ramp, seed }), opts);
+    const win = weeks > 20 ? 14 : 7;
+    chart($('sChart'), { h: 270, series: [
+      { points: roll(ideal.C, win), color: css('--muted'), width: 1.5, dashed: true },
+      { points: roll(mine.h, win).map(p => ({ x: p.x, y: 100 + p.y * 4 })), color: css('--fat'), width: 1.2 },
+      { points: roll(mine.C, win), color: css('--fit'), width: 2.6, area: true } ],
+      marks: mine.setbacks.map(b => ({ x: b, color: css('--bad'), dash: '2 2' })),
+      xticks: ticks(weeks * 7), yfmt: v => v.toFixed(0), label: 'your programme' });
+    const gain = mine.finalC - 100, idealGain = ideal.finalC - 100;
+    const gainRel = idealGain > 1 ? 100 * gain / idealGain : NaN;
+    const floorRel = ideal.floorC > 1 ? 100 * mine.floorC / ideal.floorC : NaN;
+    const pct = v => Number.isFinite(v) ? v.toFixed(0) + ' %' : '—';
+    $('sNums').innerHTML =
+      `<div class="num"><div class="v">+${gain.toFixed(0)} %</div><div class="l">capacity gained over ${weeks} weeks</div></div>` +
+      `<div class="num"><div class="v" style="color:${gainRel >= 95 ? 'var(--good)' : gainRel >= 80 ? '' : 'var(--bad)'}">${pct(gainRel)}</div><div class="l">of what this programme gives if nothing is missed</div></div>` +
+      `<div class="num"><div class="v" style="color:${floorRel >= 90 ? 'var(--good)' : floorRel >= 70 ? '' : 'var(--bad)'}">${pct(floorRel)}</div><div class="l">of its worst day — how far you fall</div></div>` +
+      `<div class="num"><div class="v">${mine.meanDemand.toFixed(2)}×</div><div class="l">average session, against what you could take</div></div>` +
+      (mine.setbackCount ? `<div class="num"><div class="v" style="color:var(--bad)">${mine.setbackCount}</div><div class="l">setbacks</div></div>` : '');
+    let msg;
+    if (mine.sessions === 0) msg = `This programme contains <b>no training at all</b>.`;
+    else if (gain < 2) msg = `This programme goes essentially <b>nowhere</b>: ${mine.meanDemand > 1.6 ? 'the sessions ask more than you can absorb, so they buy fatigue instead of fitness.' : 'the dose is too small to outrun what leaks away between sessions.'}`;
+    else msg = `You gain <b>${gain.toFixed(0)} %</b> capacity${Number.isFinite(gainRel) && gainRel < 90 ? `, which is <b>${pct(gainRel)}</b> of what this programme gives if you never miss` : ', close to everything this programme has to give'}.`;
+    if (mine.sessions) msg += Number.isFinite(floorRel) && floorRel < 85
+      ? ` Your worst day sits at <b>${pct(floorRel)}</b> of theirs — two programmes can end up together and still spend the year in very different shape.`
+      : ` Your floor holds at <b>${pct(floorRel)}</b> of theirs, so you were never far from ready.`;
+    if (mine.setbackCount) msg += ` <b>${mine.setbackCount}</b> setback${mine.setbackCount > 1 ? 's' : ''} on the way, two weeks off each.`;
+    $('sV').innerHTML = msg;
+  }
+
+  /* --------------------------------------------------------- checks */
+  function checksTable() {
+    const rows = [
+      ['A session makes you worse before it makes you better', 'below baseline ~2 days, best day ~8'],
+      ['Consistent training keeps paying for a year, not eight weeks', '+80 % capacity over a year at 4 sessions/wk, sessions growing with it'],
+      ['Stopping costs you at a believable rate', '2 weeks off loses 12 % of what you built; 8 weeks loses 40 %'],
+      ['There is a best training frequency, and it is not "every day"', '7×/wk at easy sessions, 4×/wk at hard ones'],
+      ['Clumped absence barely changes the plateau', 'miss 20 %: about 92 % of the gain either way'],
+      ['…but it changes the floor', 'the worst day of the year falls much further, and keeps falling with block length'],
+      ['Returning at your old loads is expensive', '90 % of the gain becomes about 72 %'],
+      ['Training far above what you can absorb goes backwards', 'more work, less capacity, and setbacks with it'],
+    ];
+    $('checks').innerHTML = '<tr><th>Claim it should reproduce</th><th style="text-align:left">What it does</th></tr>' +
+      rows.map(r => `<tr><td>${r[0]}</td><td style="text-align:left">${r[1]}</td></tr>`).join('');
+  }
+
+  /* --------------------------------------------------------- wiring */
+  ['p1hard', 'p1tau'].forEach(id => $(id).addEventListener('input', p1));
+  $('p2gap').addEventListener('input', p2);
+  ['p3miss', 'p3gap'].forEach(id => $(id).addEventListener('input', p3));
+  $('p3mode').addEventListener('change', p3);
+  $('p4hard').addEventListener('input', p4);
+  $('p4risk').addEventListener('change', p4);
+  ['sWeeks', 'sFreq', 'sHard', 'sRamp', 'sMiss', 'sSpell', 'sBreak'].forEach(id => $(id).addEventListener('input', sandbox));
+  ['sMode', 'sRisk'].forEach(id => $(id).addEventListener('change', sandbox));
+  $('sReroll').addEventListener('click', () => { seed = (seed * 7 + 3) % 9973; sandbox(); });
+  window.addEventListener('resize', () => { p1(); p2(); p3(); p4(); sandbox(); });
+  p1(); p2(); p3(); p4(); sandbox(); checksTable();
+  window.CSIM = { p1, p2, p3, p4, sandbox, TRAIN };
+})();
+</script>
+</body>
+</html>

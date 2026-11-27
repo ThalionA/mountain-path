@@ -52,13 +52,14 @@ function ocSetup() {
   var api = el.dataset.api
   var slug = el.dataset.slug
   var title = el.dataset.title || "Comments"
+  var mount = el.querySelector(".oc-mount") || el
 
   if (!api) {
-    el.textContent = ""
+    mount.textContent = ""
     return
   }
 
-  el.textContent = ""
+  mount.textContent = ""
 
   var heading = document.createElement("h2")
   heading.className = "oc-title"
@@ -73,6 +74,8 @@ function ocSetup() {
   form.className = "oc-form"
   form.innerHTML = [
     '<input class="oc-input oc-name" name="author" maxlength="60" placeholder="Your name" required autocomplete="name">',
+    '<input class="oc-input oc-email" name="email" type="email" maxlength="254" placeholder="Email (optional)" aria-label="Email (optional)" aria-describedby="oc-email-note" autocomplete="email">',
+    '<span id="oc-email-note" class="oc-note">Optional: get an email when someone else comments here. Never shown; one-click unsubscribe.</span>',
     '<input class="oc-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">',
     '<textarea class="oc-input oc-body" name="body" maxlength="4000" rows="4" placeholder="Leave a comment" required></textarea>',
     '<div class="oc-actions"><button type="submit" class="oc-submit">Post comment</button>',
@@ -80,9 +83,9 @@ function ocSetup() {
     '<p class="oc-status" role="status"></p>'
   ].join("")
 
-  el.appendChild(heading)
-  el.appendChild(list)
-  el.appendChild(form)
+  mount.appendChild(heading)
+  mount.appendChild(list)
+  mount.appendChild(form)
 
   var status = form.querySelector(".oc-status")
   var button = form.querySelector(".oc-submit")
@@ -104,6 +107,7 @@ function ocSetup() {
         slug: slug,
         author: form.author.value,
         body: form.body.value,
+        email: form.email.value,
         website: form.website.value
       })
     })
@@ -136,6 +140,15 @@ const CSS = `
   padding-top: 1.5rem;
   border-top: 1px solid var(--lightgray);
 }
+.open-comments .oc-subscribe {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  margin-bottom: 1.75rem;
+}
+.open-comments .oc-sub-label { font-weight: 600; color: var(--dark); }
+.open-comments .oc-sub-row { display: flex; gap: 0.5rem; }
+.open-comments .oc-sub-row .oc-input { flex: 1; min-width: 0; }
 .open-comments .oc-title {
   margin: 0 0 1rem;
   font-size: 1.2rem;
@@ -207,17 +220,52 @@ const CSS = `
 export const OpenComments = (opts) => {
   const apiUrl = (opts && opts.apiUrl) || ""
   const title = (opts && opts.title) || "Comments"
+  const buttondown = (opts && opts.buttondown) || ""
 
   const OpenComments = ({ displayClass, fileData }) => {
     const override = fileData.frontmatter && fileData.frontmatter.comments
     if (override === false || override === "false") return null
 
-    return h("div", {
-      class: ["open-comments", displayClass].filter(Boolean).join(" "),
-      "data-api": apiUrl,
-      "data-slug": fileData.slug || "",
-      "data-title": title,
-    })
+    // Plain HTML form: Buttondown's embed endpoint must be a form action, not a fetch.
+    const subscribe =
+      buttondown &&
+      h(
+        "form",
+        {
+          class: "oc-subscribe",
+          action: `https://buttondown.com/api/emails/embed-subscribe/${buttondown}`,
+          method: "post",
+          target: "_blank",
+          rel: "noopener",
+        },
+        h("label", { for: "oc-sub-email", class: "oc-sub-label" }, "Get new posts by email"),
+        h(
+          "div",
+          { class: "oc-sub-row" },
+          h("input", {
+            id: "oc-sub-email",
+            class: "oc-input",
+            type: "email",
+            name: "email",
+            required: true,
+            placeholder: "you@example.com",
+            autocomplete: "email",
+          }),
+          h("button", { type: "submit", class: "oc-submit" }, "Subscribe"),
+        ),
+      )
+
+    return h(
+      "div",
+      {
+        class: ["open-comments", displayClass].filter(Boolean).join(" "),
+        "data-api": apiUrl,
+        "data-slug": fileData.slug || "",
+        "data-title": title,
+      },
+      subscribe,
+      h("div", { class: "oc-mount" }),
+    )
   }
 
   OpenComments.displayName = "OpenComments"
