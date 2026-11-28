@@ -5,8 +5,8 @@ configuration:
   enableSPA: true
   enablePopovers: true
   analytics:
-    provider: "goatcounter"
-    websiteId: "theoamvr"
+    provider: goatcounter
+    websiteId: theoamvr
   locale: en-GB
   baseUrl: thaliona.github.io/mountain-path
   ignorePatterns:
@@ -23,25 +23,24 @@ configuration:
       body: Source Sans 3
       code: IBM Plex Mono
     colors:
-      # Granite palette — cool stone background, deep teal accent
       lightMode:
-        light: "#f3f2ee"          # page background — stone
-        lightgray: "#dcdad4"      # dividers, borders
-        gray: "#878680"           # muted text, captions
-        darkgray: "#3a3a3a"       # body text
-        dark: "#1a1a1a"           # headings
-        secondary: "#2d5a5f"      # primary accent — links, accents
-        tertiary: "#6b8d8d"       # secondary accent — hover, active
+        light: "#f3f2ee"
+        lightgray: "#dcdad4"
+        gray: "#878680"
+        darkgray: "#3a3a3a"
+        dark: "#1a1a1a"
+        secondary: "#2d5a5f"
+        tertiary: "#6b8d8d"
         highlight: rgba(45, 90, 95, 0.10)
         textHighlight: "#a8d4d488"
       darkMode:
-        light: "#161617"          # page background — near-black
-        lightgray: "#2a2b2c"      # dividers
-        gray: "#6b6a66"           # muted
-        darkgray: "#cfcec9"       # body text
-        dark: "#ebebec"           # headings
-        secondary: "#7da8a8"      # accent — lighter teal for contrast
-        tertiary: "#4d7878"       # hover, active
+        light: "#161617"
+        lightgray: "#2a2b2c"
+        gray: "#6b6a66"
+        darkgray: "#cfcec9"
+        dark: "#ebebec"
+        secondary: "#7da8a8"
+        tertiary: "#4d7878"
         highlight: rgba(125, 168, 168, 0.10)
         textHighlight: "#3a6d7088"
 plugins:
@@ -139,8 +138,6 @@ plugins:
   - source: github:quartz-community/favicon
     enabled: true
   - source: github:quartz-community/og-image
-    # Needs network access to Google Fonts during build. GitHub Actions has it,
-    # so this works on deploy; only local sandbox builds without network fail.
     enabled: true
   - source: github:quartz-community/cname
     enabled: true
@@ -232,14 +229,12 @@ plugins:
     layout:
       position: afterBody
       priority: 10
-  # Login-free comments. Backed by comments-worker/ (Cloudflare Worker + D1).
-  # Set apiUrl to the deployed worker URL.
   - source: ./plugins/open-comments
     enabled: true
     options:
-      apiUrl: "https://mountainpath-comments.theoamvr.workers.dev"
+      apiUrl: https://mountainpath-comments.theoamvr.workers.dev
       title: Comments
-      buttondown: theoamvr  # subscribe box above the comments; "" hides it
+      buttondown: theoamvr
     layout:
       position: afterBody
       priority: 10
@@ -291,6 +286,23 @@ plugins:
       position: beforeBody
       priority: 15
       display: all
+  - source: github:Doghouse-Mike/quartz-photo-view
+    enabled: true
+    options:
+      frontmatterKey: filmstrip
+    order: 60
+  - source: github:hyodoarch/quartz-image-captions
+    enabled: true
+    options:
+      captionRegex: ""
+      enableFilenamePlaceholders: true
+      enableCaptionMarkdown: true
+      enableCaptionWikilinks: true
+    order: 35
+  - source: github:hyodoarch/quartz-image-grid-captions
+    enabled: true
+    options: {}
+    order: 70
 layout:
   groups:
     toolbar:
