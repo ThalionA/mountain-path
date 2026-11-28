@@ -69,6 +69,8 @@ plugins:
     options:
       enableInHtmlEmbed: false
       enableCheckbox: true
+      foldHeadings: true
+      foldLists: true
     order: 40
   - source: github:quartz-community/table-of-contents
     enabled: true
@@ -290,15 +292,15 @@ plugins:
     enabled: true
     options:
       frontmatterKey: filmstrip
-    order: 60
+    order: 65
   - source: github:hyodoarch/quartz-image-captions
     enabled: true
     options:
-      captionRegex: ""
+      captionRegex: "^([^|]+)"
       enableFilenamePlaceholders: true
       enableCaptionMarkdown: true
       enableCaptionWikilinks: true
-    order: 35
+    order: 45
   - source: github:hyodoarch/quartz-image-grid-captions
     enabled: true
     options: {}
