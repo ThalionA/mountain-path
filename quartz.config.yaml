@@ -62,22 +62,31 @@ plugins:
         dark: github-dark
       keepBackground: false
     order: 20
+  - source: github:quartz-community/github-flavored-markdown
+    enabled: true
+    order: 30
   - source: github:quartz-community/obsidian-flavored-markdown
     enabled: true
     options:
       enableInHtmlEmbed: false
       enableCheckbox: true
-    order: 30
-  - source: github:quartz-community/github-flavored-markdown
-    enabled: true
     order: 40
   - source: github:quartz-community/table-of-contents
     enabled: true
     order: 50
+    layout:
+      position: right
+      priority: 20
+      display: desktop-only
+      condition: has-toc
   - source: github:quartz-community/crawl-links
     enabled: true
     options:
       markdownLinkResolution: shortest
+      prettyLinks: true
+      lazyLoad: true
+      externalLinkIcon: true
+      disableBrokenWikilinks: true
     order: 60
   - source: github:quartz-community/description
     enabled: true
@@ -150,6 +159,13 @@ plugins:
       priority: 50
   - source: github:quartz-community/graph
     enabled: true
+    options:
+      localGraph:
+        removeTags:
+          - section-index
+      globalGraph:
+        removeTags:
+          - section-index
     layout:
       position: right
       priority: 10
@@ -163,9 +179,12 @@ plugins:
         grow: true
   - source: github:quartz-community/backlinks
     enabled: true
+    options:
+      hideWhenEmpty: true
     layout:
       position: right
       priority: 30
+      condition: has-backlinks
   - source: github:quartz-community/article-title
     enabled: true
     layout:
@@ -181,6 +200,7 @@ plugins:
     layout:
       position: beforeBody
       priority: 30
+      condition: has-tags
   - source: github:quartz-community/page-title
     enabled: true
     layout:
