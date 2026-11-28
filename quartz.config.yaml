@@ -43,6 +43,15 @@ configuration:
         tertiary: "#4d7878"
         highlight: rgba(125, 168, 168, 0.10)
         textHighlight: "#3a6d7088"
+  links:
+    markdownLinkResolution: shortest
+    prettyLinks: true
+    lazyLoad: true
+    externalLinkIcon: true
+    disableBrokenWikilinks: true
+  contentIndex:
+    enableSiteMap: true
+    enableRSS: true
 plugins:
   - source: github:quartz-community/created-modified-date
     enabled: true
@@ -80,15 +89,6 @@ plugins:
       priority: 20
       display: desktop-only
       condition: has-toc
-  - source: github:quartz-community/crawl-links
-    enabled: true
-    options:
-      markdownLinkResolution: shortest
-      prettyLinks: true
-      lazyLoad: true
-      externalLinkIcon: true
-      disableBrokenWikilinks: true
-    order: 60
   - source: github:quartz-community/description
     enabled: true
     order: 70
@@ -109,8 +109,6 @@ plugins:
   - source: github:quartz-community/roam
     enabled: false
     order: 92
-  - source: github:quartz-community/remove-draft
-    enabled: true
   - source: github:quartz-community/explicit-publish
     enabled: false
   - source: github:quartz-community/unlisted-pages
@@ -132,11 +130,6 @@ plugins:
       display: all
   - source: github:quartz-community/alias-redirects
     enabled: true
-  - source: github:quartz-community/content-index
-    enabled: true
-    options:
-      enableSiteMap: true
-      enableRSS: true
   - source: github:quartz-community/favicon
     enabled: true
   - source: github:quartz-community/og-image
@@ -281,8 +274,6 @@ plugins:
         - aliases
       excludedProperties: []
       hidePropertiesView: true
-      delimiters: ---
-      language: yaml
     order: 5
     layout:
       position: beforeBody

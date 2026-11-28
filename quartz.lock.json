@@ -55,12 +55,6 @@
       "commit": "9c9f285cd56b71ad075f1759ee532263f6993bd7",
       "installedAt": "2026-11-28T09:35:42.944Z"
     },
-    "content-index": {
-      "source": "github:quartz-community/content-index",
-      "resolved": "https://github.com/quartz-community/content-index.git",
-      "commit": "2ef30ac7d229d7f1749daa20c9d9eb65b3dc2c90",
-      "installedAt": "2026-11-28T09:35:42.979Z"
-    },
     "content-meta": {
       "source": "github:quartz-community/content-meta",
       "resolved": "https://github.com/quartz-community/content-meta.git",
@@ -72,12 +66,6 @@
       "resolved": "https://github.com/quartz-community/content-page.git",
       "commit": "5efe422f6a8c7ec3699a80f97daec14ac387591e",
       "installedAt": "2026-11-28T09:35:42.988Z"
-    },
-    "crawl-links": {
-      "source": "github:quartz-community/crawl-links",
-      "resolved": "https://github.com/quartz-community/crawl-links.git",
-      "commit": "70aa0b34fefbb8d8d73bd21c17d831d045030241",
-      "installedAt": "2026-11-28T09:35:43.175Z"
     },
     "created-modified-date": {
       "source": "github:quartz-community/created-modified-date",
@@ -216,12 +204,6 @@
       "resolved": "https://github.com/quartz-community/recent-notes.git",
       "commit": "e283045a05f62dc5191cd77dde1e988784c42451",
       "installedAt": "2026-11-28T09:35:44.856Z"
-    },
-    "remove-draft": {
-      "source": "github:quartz-community/remove-draft",
-      "resolved": "https://github.com/quartz-community/remove-draft.git",
-      "commit": "5054c827807b5143e0f62054d7138ccc2c5b889a",
-      "installedAt": "2026-11-28T09:35:44.883Z"
     },
     "roam": {
       "source": "github:quartz-community/roam",
