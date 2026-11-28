@@ -187,6 +187,24 @@
       "commit": "29d14ce736e9ba09a322fc6179cd532d9c14b2ae",
       "installedAt": "2026-11-28T09:35:44.003Z"
     },
+    "quartz-image-captions": {
+      "source": "github:hyodoarch/quartz-image-captions",
+      "resolved": "https://github.com/hyodoarch/quartz-image-captions.git",
+      "commit": "4b80a1b4244f313494dd9a238176e0b5c56f9d6f",
+      "installedAt": "2026-11-28T10:37:14.473Z"
+    },
+    "quartz-image-grid-captions": {
+      "source": "github:hyodoarch/quartz-image-grid-captions",
+      "resolved": "https://github.com/hyodoarch/quartz-image-grid-captions.git",
+      "commit": "f28e6c97f6d4c545f4a6fd221ac32b086393af70",
+      "installedAt": "2026-11-28T10:37:16.852Z"
+    },
+    "quartz-photo-view": {
+      "source": "github:Doghouse-Mike/quartz-photo-view",
+      "resolved": "https://github.com/Doghouse-Mike/quartz-photo-view.git",
+      "commit": "bc5aa5c3c1c633ad3d1dc9f249d87138e9f42e9c",
+      "installedAt": "2026-11-28T10:37:11.731Z"
+    },
     "reader-mode": {
       "source": "github:quartz-community/reader-mode",
       "resolved": "https://github.com/quartz-community/reader-mode.git",
