@@ -71,7 +71,8 @@
         let best = this.hands[0]; for (const p of this.hands) if (this.holds[p][1] > this.holds[best][1]) best = p;
         this.finish = new Set([best]);
       }
-      this.feetAll = ids;
+      this.feet = ids.filter(p => this.holds[p][2] === 15);
+      this.feetAll = this.feet.length > 0 ? ids : [];
     }
     xy(p) { const h = this.holds[p]; return [h[0], h[1]]; }
     dist(p, q) { const a = this.holds[p], b = this.holds[q]; return Math.hypot(a[0] - b[0], a[1] - b[1]); }
@@ -87,6 +88,7 @@
         good = true;
       }
       if (best === null) {
+        if (!this.feetAll.length) return [1.10, false];
         let f = this.feetAll[0]; for (const q of this.feetAll) if (this.holds[q][1] < this.holds[f][1]) f = q;
         const [fx, fy] = this.holds[f]; best = Math.hypot(fx - tx, fy - ty) / A.spanIn;
       }
@@ -361,16 +363,28 @@
     const modal = prof.modal, ceil = prof.ceiling, n = opts.n || 8;
     const maxGrade = Math.min(opts.maxGrade ?? (ceil + 5), 28);
     const pool = data.climbs.filter(cl => cl.g[modal] && !loggedSet.has(cl.u) && cl.g[modal][2] >= (opts.minQuality ?? 2.7) && cl.g[modal][1] >= (opts.minAsc ?? 30));
+    const CAMPUS_RE = /\b(?:campus|no\s*match|nomatch|elim|1\s*move|one\s*move|one\s*arm|1\s*arm|jump\s*start|dyno)\b/i;
+    const isClean = (cl) => {
+      const fr = parseFrames(cl.f);
+      let nH = 0, nF = 0;
+      for (const [, r] of fr) { if (r === 15) nF++; else if (HAND_ROLES.has(r)) nH++; }
+      return nF >= 2 && (nF / Math.max(1, nH)) >= 0.25 && !CAMPUS_RE.test(cl.n || "");
+    };
     const scored = [];
     for (const cl of pool) { const gR = Math.round(cl.g[modal][0]); if (!data.pop40[gR]) continue;
       const z = Object.fromEntries(AXES.map(ax => [ax.key, zAgainst(data, ax.key, ax.from(cl), gR)]));
       if (AXES.some(ax => z[ax.key] === null)) continue;
-      scored.push({ c: cl, gR, z, s: score(z) }); }
-    const byGrade = (lo, hi, asc) => { const out = [];
-      for (let g = lo; g <= hi; g++) { const items = scored.filter(x => x.gR === g).sort((a, b) => asc ? a.s - b.s : b.s - a.s).slice(0, n);
+      scored.push({ c: cl, gR, z, s: score(z), clean: isClean(cl) }); }
+    const byGrade = (lo, hi, asc, pred = () => true) => { const out = [];
+      for (let g = lo; g <= hi; g++) { const items = scored.filter(x => x.gR === g && pred(x)).sort((a, b) => asc ? a.s - b.s : b.s - a.s).slice(0, n);
         if (items.length) out.push({ grade: g, items }); }
       return out; };
-    return { c, wsum, angle: modal, ceiling: ceil, maxGrade, easy: byGrade(ceil, maxGrade, false), hard: byGrade(Math.max(10, ceil - 5), ceil - 1, true), scoreOf: score };
+    const limPred = (x) => x.clean && ["mst", "bext", "bmax"].every(k => x.z[k] >= -1.0 && x.z[k] <= 1.0);
+    return { c, wsum, angle: modal, ceiling: ceil, maxGrade,
+             easy: byGrade(ceil, maxGrade, false, x => x.clean),
+             hard: byGrade(Math.max(10, ceil - 5), ceil - 1, true),
+             limit: byGrade(26, 28, false, limPred),
+             scoreOf: score };
   }
 
   return { W, BRIDGE_OK, EXT_OK, athlete, parseFrames, badZTable, Problem, explainGrade, stratContrast, bhFdr, mean, sd, styleTargets,

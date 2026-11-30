@@ -179,8 +179,13 @@
   }).catch(e => { $("#status").textContent = "Could not load the catalogue: " + e.message; $("#status").classList.add("warn"); });
 
   // ---- pane A ----
-  function findByName(name) { const l = INDEX.byName.get(name.trim().toLowerCase()); if (!l) return null;
-    return l.length === 1 ? l[0] : l.sort((a, b) => ((b.g[40] || [0, 0])[1]) - ((a.g[40] || [0, 0])[1]))[0]; }
+  function findByName(name) {
+    const q = name.trim().toLowerCase(); if (!q) return null;
+    const l = INDEX.byName.get(q);
+    if (l) return l.length === 1 ? l[0] : l.sort((a, b) => ((b.g[40] || [0, 0])[1]) - ((a.g[40] || [0, 0])[1]))[0];
+    const sub = SORTED.find(c => c.n.toLowerCase().startsWith(q)) || SORTED.find(c => c.n.toLowerCase().includes(q));
+    return sub || null;
+  }
   $("#q").addEventListener("change", () => { const c = findByName($("#q").value); if (c) select(c); });
   $("#random").addEventListener("click", () => { select(SORTED[Math.floor(Math.random() * 200)]); });
   $("#angle").addEventListener("change", render);
@@ -298,7 +303,8 @@
       const gradeOpts = []; for (let g = prof.ceiling; g <= 28; g++) if (DATA.grades[g]) gradeOpts.push(`<option value="${g}" ${g === tg.maxGrade ? "selected" : ""}>${vname(g)}</option>`);
       h += `<div class="card"><h2>Targets from your style</h2><p class="note">One score per problem: each axis weighted by <i>your</i> grade-matched contrast, so it reads as “how much this problem looks like the ones you do first go” — positive is your style, negative is your anti-style. Weights now: ${wtxt}. Unlogged, ≥ 2.7 stars, ≥ 30 ascents, at ${tg.angle}°. A ranking within each grade, not a probability; above your ceiling nothing is calibrated.</p>
         <div class="two"><div><h3 style="margin-top:0">Easy targets — your style, from ${vname(tg.ceiling)} up to <select id="maxg">${gradeOpts.join("")}</select></h3><div id="easy">${table(tg.easy)}</div></div>
-        <div><h3 style="margin-top:0">Hard targets — your anti-style, ${vname(Math.max(10, tg.ceiling - 5))} to ${vname(tg.ceiling - 1)}</h3><p class="note">The problems that sit where your failures sit. Work these to move the weak axis; the score tells you which axis each one loads.</p>${table(tg.hard)}</div></div></div>`;
+        <div><h3 style="margin-top:0">Hard targets — your anti-style, ${vname(Math.max(10, tg.ceiling - 5))} to ${vname(tg.ceiling - 1)}</h3><p class="note">The problems that sit where your failures sit. Work these to move the weak axis; the score tells you which axis each one loads.</p>${table(tg.hard)}
+        ${tg.limit && tg.limit.length ? `<h3>Limit targets — 7c/V9 to 8a/V11, reach &amp; move axes within ±1 SD</h3><p class="note">High-grade problems in your style without extreme single-move or reach outliers.</p>${table(tg.limit)}` : ""}</div></div></div>`;
     }
     $("#results").innerHTML = h;
     $("#dosplit").addEventListener("click", () => {

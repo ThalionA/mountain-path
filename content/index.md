@@ -30,7 +30,7 @@ A few representative pieces from across the notebook:
 
 
 ## A note on completeness
-Many pages here are working notes, drafts, or evolving syntheses pulled from my private vaults; I keep them dated because I expect to disagree with past-me as I learn more. Longer, finished essays also go out on my Substack, [The Mountain Path](https://theoamvro.substack.com).
+Most pages here are working notes, drafts, or evolving syntheses pulled from my private vaults. I keep them dated because I expect to disagree with past-me as I learn more. Longer, finished essays also go out on [Substack](https://theoamvro.substack.com).
 
 ## Contact
-If you are chewing on similar problems — systems neuroscience, probabilistic inference in the brain, climbing and endurance training, or how to use AI without letting our own thinking atrophy — I would love to hear from you. Leave a comment on any page or write to [mountainpath.theo@gmail.com](mailto:mountainpath.theo@gmail.com).
+If anything here is useful, wrong, or overlaps with what you are trying to figure out — systems neuroscience, probabilistic inference, climbing and endurance training, or using AI without letting our own thinking atrophy — leave a comment on any page or write to [mountainpath.theo@gmail.com](mailto:mountainpath.theo@gmail.com).
