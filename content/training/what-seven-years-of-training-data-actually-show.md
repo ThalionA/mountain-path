@@ -1,8 +1,8 @@
 ---
 title: What seven years of my own training data actually show
-description: "Overfitting, confounders, and what survived checking seven years of my own sleep, food, weight, and training logs properly"
+description: Overfitting, confounders, and what survived checking seven years of my own sleep, food, weight, and training logs properly
 date: 2026-12-01
-draft: true
+draft: false
 tags:
   - training
   - telemetry
