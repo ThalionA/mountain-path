@@ -43,6 +43,8 @@ So many tries on "Black Rock Desert", 7B, on the Kilterboard.. I've now fallen t
 All my lifts have heavier working sets now (170kg for deadlift, 135 for squat, 100 for bench), all at least 3 reps, and all at least 3 sets, moving also closer to 4x4 by the end of the month. Hopefully, this period will pay off next month if all goes well, and towards the end I can do another 1RM testing session and see whether I can break some PBs!
 ## Running
 
+![5k splits around Arthur's Seat: 4:09 climb, 3:38 descent, 19:31 finish](attachments/2026-09-5k-splits.png)
+
 ![September running: road vs trail km per week, vertical per week, and every run](attachments/2026-09-running.png)
 
 Increased the total distance by quite a bit (87km last month to 115km), with a bit less elevation. My efficiency has improved quite a bit, so I'm now running at 5:00min/km pace at ~130-133 bpm average HR, much better than a few months ago when it was around 140bpm at the same pace. My VO2max estimate by Garmin hit 61 for the first time ever this month!
