@@ -39,13 +39,9 @@ Sending *Black Rock Desert* on 9 Oct was easily the climbing highlight of the mo
 
 Outdoors was a fun mix of trad, sport, and sandstone boulders. Over the first weekend in Deeside I onsighted an S and a VS each day at Pass of Ballater (*Brut*) and Burn o' Vat (*Crathes Crack*). *Crathes Crack* felt properly spicy near the top: I got pumped without knowing how to jam the crack properly, started getting tunnel vision and missing easier options, and was very relieved to find a kneebar just long enough to slot a cam and sort out my rack before finishing.
 
-```image-grid-captions
-columns: 2
-gap: 8
-
-![[training/logs/attachments/2026-10-burn-o-vat.webp|Inside the granite amphitheatre of Burn o' Vat in Deeside (4 Oct)]]
-![[training/logs/attachments/2026-10-burn-o-vat-walkout.webp|Walking out through the narrow entrance cleft after climbing Crathes Crack]]
-```
+| ![Inside the granite amphitheatre of Burn o' Vat in Deeside (4 Oct)\|400](attachments/2026-10-burn-o-vat.webp) | ![Walking out through the narrow entrance cleft after climbing Crathes Crack\|300](attachments/2026-10-burn-o-vat-walkout.webp) |
+| :---: | :---: |
+| *Inside the granite amphitheatre of Burn o' Vat in Deeside (4 Oct)* | *Walking out through the narrow entrance cleft after Crathes Crack* |
 
 The next two Sundays were all about *Touch Too Much* (7a) at Kirriemuir, which I'd only tried twice a year ago. On the first visit (11 Oct) I struggled to remember the beta through the bulge — high right foot, smearing onto the sandstone with your waist well above the bolt, pinching a vague left arête and lunging blind to a pocket left of the next clip — and ended up taking a couple of proper big lead falls that stung the soles of my feet. Honestly, I walked away almost happier about taking those falls cleanly and building lead confidence than I would have been floating the route without falling. Coming back the week after (18 Oct) with a new Kong Panic XL draw in the rack, I managed every move and linked from the crux to the chains after a hang, just not from the ground yet. First redpoint go I underestimated the lower wall and arrived at the bulge slightly gassed; second go I climbed the bottom way better, then got blinded by the low sun right as I went for the blind left-hand pocket and hesitated for half a second. Good lessons either way: don't underestimate the intro to a crux, build enough local endurance to arrive fresh, and respect how much external (and internal) conditions swing redpoint attempts.
 
@@ -53,6 +49,9 @@ The next two Sundays were all about *Touch Too Much* (7a) at Kirriemuir, which I
 *Airborne from above the crux bolt on Touch Too Much (7a) at Kirriemuir (11 Oct)*
 
 On 31 Oct we took our new campervan down to Northumberland for its first night out and spent the afternoon at Bowden Doors. Getting the van loaded and filled with water took all morning so I arrived pretty tired and under-fuelled, repeated some easier classics from September, and put a bunch of tries into *Semantron* (7A, right next to *The Mantelshelf*) without figuring out the top-out.
+
+![Working Semantron (7A) at Bowden Doors, 31 October|460](attachments/2026-10-bowden-semantron.webp)
+*Working Semantron (7A) at Bowden Doors on the first van weekend (31 Oct)*
 
 ## New gear & winter prep
 

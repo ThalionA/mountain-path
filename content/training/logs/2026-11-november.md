@@ -39,21 +39,13 @@ With cold, wet rock shutting down Kirriemuir (*Touch Too Much* will probably hav
 
 The big gear miss of the day was handwear. I realised afterwards that the gloves I'd bought in September were actually the **Rab Guide Lite GTX** (thin 40 gsm insulation on the back, uninsulated leather palm — basically a dextrous leading glove rather than a warm winter glove). Once I put crampons on and held cold metal, my hands went painfully cold and stayed that way all the way down the jog out. Better to find that out on an unroped Grade I ridge in the sun than halfway up a Grade II/III gully in spindrift! In the Black Friday sales the week after (27 Nov) I plugged the winter kit gaps properly (updated on the [[gear/index|gear notes]]): **Mountain Equipment Guide Mitts** (waterproof Drilite + pile/PrimaLoft lining) for belays and descents, a **Mountain Equipment Paiyu** down belay parka (half price!), **La Sportiva Trango Tower Extreme GTX** B3 winter boots (~260 g/pair lighter than my ageing Scarpa Charmoz B2s, stiffer and insulated for proper front-pointing with the G14s), **Salomon Aero Glide 4** road shoes, and a 300 Ah heated lithium leisure battery for the van after its old AGM battery died on our first cold weekend.
 
-```image-grid-captions
-columns: 2
-gap: 8
+| ![Parked under Orion the night before Fiacaill Ridge (20 Nov)\|350](attachments/2026-11-van-orion.webp) | ![Frosty morning sunrise beside the van before heading up to Coire an t-Sneachda (21 Nov)\|350](attachments/2026-11-van-frost-sunrise.webp) |
+| :---: | :---: |
+| *Parked under Orion the night before Fiacaill Ridge (20 Nov)* | *Frosty morning sunrise before heading up to Coire an t-Sneachda (21 Nov)* |
 
-![[training/logs/attachments/2026-11-van-orion.webp|Parked under Orion the night before Fiacaill Ridge (20 Nov)]]
-![[training/logs/attachments/2026-11-van-frost-sunrise.webp|Frosty morning sunrise beside the van before heading up to Coire an t-Sneachda (21 Nov)]]
-```
-
-```image-grid-captions
-columns: 2
-gap: 8
-
-![[training/logs/attachments/2026-11-fiacaill-step.webp|Moving up rime-plastered granite near the top of Fiacaill Ridge]]
-![[training/logs/attachments/2026-11-fiacaill-tors.webp|Topping out through the frosted tors on Fiacaill Ridge under clear Cairngorm skies]]
-```
+| ![Moving up rime-plastered granite near the top of Fiacaill Ridge\|175](attachments/2026-11-fiacaill-step.webp) | ![Topping out through the frosted tors on Fiacaill Ridge under clear Cairngorm skies\|553](attachments/2026-11-fiacaill-tors.webp) |
+| :---: | :---: |
+| *Moving up rime-plastered granite near the top of Fiacaill Ridge* | *Topping out through the frosted tors on Fiacaill Ridge* |
 
 ![Alpenglow and rising moon across the snow-covered Cairngorm plateau on the descent, 21 November](attachments/2026-11-cairngorms-alpenglow.webp)
 *Alpenglow and rising moon across the snow-covered Cairngorm plateau on the descent (21 Nov)*

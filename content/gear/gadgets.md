@@ -11,8 +11,9 @@ tags:
 - Previous watch was the **Garmin Fenix 6** — only upgraded for the bigger battery and solar charging in Nepalese teahouses. Gave it to my brother and it still works great.
 - First smartwatch was the **Garmin Vivoactive 3** — relatively basic, great starter watch when I first began tracking runs.
 
-## Heart rate monitors
-- I pair the Fenix 7X with the **Garmin HRM 600** chest strap (brand new off Vinted, February 2026) for every proper run. Optical wrist HR on watches is pretty poor as soon as it's cold or you swing your arms uphill..
+## Biometrics & body sensors
+- **Garmin HRM-600** — chest strap (bought brand new off Vinted, February 2026) paired with the Fenix 7X Pro for every proper run. Optical wrist HR on watches gets unreliable quickly in the cold or when swinging your arms uphill.
+- **Garmin Index S2** — Wi-Fi smart scale used for daily morning weigh-ins so weight syncs straight into Garmin Connect and my tracker app with zero friction (ignoring its bioimpedance body-fat % estimate, which mainly tracks hydration).
 
 ## Finger & strength testing
 - **Tindeq Progressor 200** — bluetooth load cell (arrived September 2026), paired with a 20 mm edge for tracking max-strength isometric pulls (MVC), quick warm-up readiness ramps, and 24 × 7:3 critical-force repeater tests.
