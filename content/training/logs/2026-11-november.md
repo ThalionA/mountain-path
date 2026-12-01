@@ -2,7 +2,7 @@
 title: Training log — November 2026
 description: "November 2026: four-week capacity block, first winter climb on Fiacaill Ridge, West Kip PB on the crash anniversary, Indoor Font 7A, and a sixth Kilter V8."
 date: 2026-11-30
-draft: true
+draft: false
 tags:
   - training
   - training-log

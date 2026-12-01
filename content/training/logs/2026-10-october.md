@@ -2,7 +2,7 @@
 title: Training log — October 2026
 description: "October 2026: a 41:54 10 k, Black Rock Desert sent, deadlift and squat back at their bests, two VS onsights, and a campervan."
 date: 2026-10-31
-draft: true
+draft: false
 tags:
   - training
   - training-log
