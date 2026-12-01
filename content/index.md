@@ -13,6 +13,7 @@ The framing is "the mountain path" because most of what I care about — researc
 
 ## Start here
 A few representative pieces from across the notebook:
+- [[training/what-seven-years-of-training-data-actually-show|What seven years of my own training data actually show]] — Overfitting, confounders, and what survived checking seven years of my own sleep, food, weight, and training logs properly.
 - [[musings/comfort-creep|Comfort Creep]] — Hedonic adaptation understood through neural gain control, Weber's law, and the problem of maintaining dynamic range with finite response levels.
 - [[musings/zen-in-the-art-of-climbing|Zen in the art of climbing]] — On the trap of grading rocks, wu wei, and why our best climbing performances are the ones where the "I" disappears.
 - [[expeditions/Alps 2026/alps2026|Alps 2026]] — Our first self-guided Alpine trip in the Walliser Alps and Monte Rosa (plus the full [[expeditions/Alps 2026/alps2026-costs|cost breakdown]]).
