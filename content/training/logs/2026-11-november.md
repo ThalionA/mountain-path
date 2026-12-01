@@ -7,7 +7,7 @@ tags:
   - training
   - training-log
 ---
-<!-- DRAFT 2026-12-01: Grounded in your Nov PersonalWiki entries + Black Friday winter/running gear additions, with [PHOTO] drop-in slots. Tweak any wording, replace or delete [PHOTO] blocks, then remove `draft: true` above and this comment when ready to publish. -->
+<!-- DRAFT 2026-12-01: Grounded in your Nov PersonalWiki entries + Black Friday winter/running gear additions + photos. Tweak any wording, then remove `draft: true` above and this comment when ready to publish. -->
 
 After testing 1RMs and the 10 k at the end of October, I wanted November to look more like July right after the [[expeditions/Alps 2026/alps2026|Alps]]: a four-week capacity block across every domain, bringing intensity down a notch to build volume, work capacity, and uphill legs for winter. The plan through winter is to alternate ~4-week capacity and max/limit blocks, raising the floor a bit each cycle. Early in the month (3 Nov) I also went to [[youtube/dave-macleod-9-out-of-10-mistakes|Dave MacLeod's]] talk and film screening in Edinburgh, and his line about going after "the most ridiculous goals he can imagine" stayed with me — I even went up to ask him about it afterwards. It made me wonder whether I'm still being a bit too conservative about what's possible if I keep stacking months like the last four.
 
@@ -39,13 +39,28 @@ With cold, wet rock shutting down Kirriemuir (*Touch Too Much* will probably hav
 
 The big gear miss of the day was handwear. I realised afterwards that the gloves I'd bought in September were actually the **Rab Guide Lite GTX** (thin 40 gsm insulation on the back, uninsulated leather palm — basically a dextrous leading glove rather than a warm winter glove). Once I put crampons on and held cold metal, my hands went painfully cold and stayed that way all the way down the jog out. Better to find that out on an unroped Grade I ridge in the sun than halfway up a Grade II/III gully in spindrift! In the Black Friday sales the week after (27 Nov) I plugged the winter kit gaps properly (updated on the [[gear/index|gear notes]]): **Mountain Equipment Guide Mitts** (waterproof Drilite + pile/PrimaLoft lining) for belays and descents, a **Mountain Equipment Paiyu** down belay parka (half price!), **La Sportiva Trango Tower Extreme GTX** B3 winter boots (~260 g/pair lighter than my ageing Scarpa Charmoz B2s, stiffer and insulated for proper front-pointing with the G14s), **Salomon Aero Glide 4** road shoes, and a 300 Ah heated lithium leisure battery for the van after its old AGM battery died on our first cold weekend.
 
-> [PHOTO: Drop in your Fiacaill Ridge / Coire an t-Sneachda photos here — e.g. `![Fiacaill Ridge in Coire an t-Sneachda, 21 Nov](attachments/2026-11-fiacaill-ridge.jpg)`]
+```image-grid-captions
+columns: 2
+gap: 8
+
+![[training/logs/attachments/2026-11-van-orion.webp|Parked under Orion the night before Fiacaill Ridge (20 Nov)]]
+![[training/logs/attachments/2026-11-van-frost-sunrise.webp|Frosty morning sunrise beside the van before heading up to Coire an t-Sneachda (21 Nov)]]
+```
+
+```image-grid-captions
+columns: 2
+gap: 8
+
+![[training/logs/attachments/2026-11-fiacaill-step.webp|Moving up rime-plastered granite near the top of Fiacaill Ridge]]
+![[training/logs/attachments/2026-11-fiacaill-tors.webp|Topping out through the frosted tors on Fiacaill Ridge under clear Cairngorm skies]]
+```
+
+![Alpenglow and rising moon across the snow-covered Cairngorm plateau on the descent, 21 November](attachments/2026-11-cairngorms-alpenglow.webp)
+*Alpenglow and rising moon across the snow-covered Cairngorm plateau on the descent (21 Nov)*
 
 Indoors, I barely touched the Kilter board during the four capacity weeks and put my climbing energy into broader volume — including a couple of away days at Eden Rock Newcastle (1 Nov), The Climbing Hangar (15 Nov), and **Brushworks in Glasgow** (24 Nov). Getting out of Eden's familiar setting style was refreshing: at Brushworks I wasn't trying to project anything hard, just enjoying moving well on lots of new problems, and ended up flashing three 6Cs, sending a 6C+ and a **7A** in 3 tries, and dropping the finishing match on a second 7A. Back at Eden I even sent a couple of jumpy coordination problems (12 and 26 Nov) that I normally write off as anti-style, and practised breathing through frustration on a night of greasy, slippery 6s (20 Nov) to still walk away with two sends. By week 4, though, Eden's upstairs circuit wall still hadn't been reset in months and had become mind-numbingly boring after peaking at 80 minutes in week 2, so for December I'm retiring jug-ARC in favour of short steep-board OTM finishers plus home gripper cARC.
 
 Stepping back onto the Kilter at 40° on 30 Nov showed the capacity block hadn't dulled the top end at all: I flashed *quay 30 board* (7A+), did *hennis 7b* (7A+) first go of the day, and sent *just a day* (7B) in 3 tries after nearly flashing it.
-
-> [PHOTO: Optional second climbing or winter approach shot — e.g. `![Coire an t-Sneachda approach or indoor climbing frame](attachments/2026-11-climbing.jpg)`]
 
 ## Fingers & pulling
 
@@ -79,8 +94,6 @@ Aligning the barbells with the same four-week capacity block as climbing and run
 Three very different Saturdays summed up hill running this month. On **7 Nov** I broke my all-time West Kip record — not by a few seconds like in July and August, by a full **43 seconds** (**26:53** across 30 efforts since 2022) — and it landed to the exact day on the one-year anniversary of getting hit by a car at a roundabout, when I couldn't run, climb, cycle, or lift at all. Having the van parked right at Threipmuir afterwards to get warm, cook lunch, and nap in bed felt pretty poetic.
 
 A week later (**14 Nov**) was the opposite kind of good: clear crisp air, bright sun, deliberately capping effort around 75–80% over the Kips and Scald Law (12.5 km / 635 m), running alone with my shadow and the rhythm of gravel underfoot — marred only by a painful, scary wipeout vaulting a wooden gate I've jumped dozens of times (luckily nothing worse than bruises). Then **28 Nov** over Turnhouse and Carnethy (7.5 km / 592 m) was pure Scottish winter [[musings/comfort-creep|discomfort training]]: driving rain, gale-force wind, and 15–20 m visibility fog above the trees, still coming home only ~80 s off my dry summer Carnethy PB. Sitting in the car under a sleeping bag afterwards to warm up, I caught myself thinking that staying in Scotland might not be so bad after all — if you ran in Alpine sunshine every weekend, where would you ever practise staying calm when it's grim?
-
-> [PHOTO: Optional Pentlands hill-running photo — e.g. `![Crisp sun over the Kips on 14 Nov, or fog on Turnhouse & Carnethy](attachments/2026-11-pentlands.jpg)`]
 
 ## Recovery
 

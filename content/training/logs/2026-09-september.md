@@ -31,6 +31,9 @@ _Bars are Mon–Sun weeks with ≥4 days in September, so 28–30 Sep sits in Oc
 
 So many tries on "Black Rock Desert", 7B, on the Kilterboard.. I've now fallen twice on the final move, either dry-firing off the second-to-last hold, or not catching the last hold well. I did send 3 other (and definitely softer) 7Bs, all in 4 tries or less (for context, I've done more than 40 tries on Black Rock Desert so far). This month I did way more volume around the 7A/V6 level too, which has been helpful to push the higher end. I think going into October, I'd like to switch back to doing some bigger volume sessions (not so much at 6B/V4 level now, but higher) and working on my power endurance with shorter rests between attempts (and potentially incorporating proper 4x4-style sessions), in order to not power out on longer problems. 
 
+![Pulling onto The Mantelshelf (6C+) at Bowden Doors, 20 September|460](attachments/2026-09-bowden-mantelshelf.webp)
+*Pulling onto The Mantelshelf (6C+) at Bowden Doors (20 Sep)*
+
 ## Fingers
 
 - Tindeq Progressor arrived 23 Sep. First max pulls, 20 mm (24 Sep): right 66.1 kg, left 60.4 kg.
