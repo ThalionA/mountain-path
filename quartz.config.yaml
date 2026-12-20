@@ -15,6 +15,7 @@ configuration:
     - .obsidian
     - _drafts
     - _private
+    - "_plugins/**"
   theme:
     fontOrigin: googleFonts
     cdnCaching: true
@@ -51,8 +52,12 @@ configuration:
     disableBrokenWikilinks: true
   contentIndex:
     enableSiteMap: true
-    enableRSS: true
+    # Keep the full search index, including tag and folder pages. Article RSS uses it below.
+    enableRSS: false
+    rssLimit: 10
 plugins:
+  - source: ./content/_plugins/article-rss
+    enabled: true
   - source: github:quartz-community/created-modified-date
     enabled: true
     options:
