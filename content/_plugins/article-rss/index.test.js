@@ -15,7 +15,7 @@ test("only dated articles fill the feed, including after an incremental build", 
   const content = []
   function add(slug, entry = {}, metadata = {}) {
     const date = new Date("2026-12-01")
-    const data = { slug, dates: { created: date }, defaultDateType: "created", ...metadata }
+    const data = { slug, dates: { created: date }, frontmatter: { created: date }, ...metadata }
     content.push([{}, { data }])
     contentIndex.set(slug, { title: slug, content: "A & <B>", tags: [], date, ...entry })
   }
@@ -26,13 +26,19 @@ test("only dated articles fill the feed, including after an incremental build", 
   add("a-stub", { content: "  " })
   add("a-fallback", {}, { fallbackDates: ["created"] })
   add("a-undated", {}, { dates: {} })
-  add("a-older", {}, { dates: { created: new Date("2023-11-13") } })
+  const old = new Date("2023-11-13")
+  add("a-older", {}, { dates: { created: old }, frontmatter: { created: old } })
+  const checkout = { dates: { created: new Date("2030-01-01") }, frontmatter: {} }
+  add("a-checkout", {}, checkout)
+  add("a-untracked", {}, { ...checkout, filePath: "content/untracked-rss-fixture.md" })
   add("a-private", {}, { encrypted: true })
   add("a-unlisted")
   contentIndex.delete("a-unlisted")
   add("z")
   add("c")
-  add("b/été", { title: "Ice & <rock>" })
+  const published = new Date("2026-12-01")
+  const dates = { created: old, published }
+  add("b/été", { title: "Ice & <rock>" }, { dates, frontmatter: dates })
 
   const plugin = ArticleRSS()
   const [path] = await plugin.emit(ctx, content)

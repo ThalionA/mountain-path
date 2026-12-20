@@ -1,3 +1,4 @@
+import { execFileSync } from "node:child_process"
 import { writeFile } from "node:fs/promises"
 import { join } from "node:path"
 import { h } from "preact"
@@ -8,19 +9,44 @@ const siteUrl = (cfg) => `https://${cfg.baseUrl.replace(/\/$/, "")}`
 const xml = (text) =>
   String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
 
+function articleDate({ frontmatter, dates, fallbackDates, filePath }) {
+  // Quartz normalises "date" to both fields and reads date-only values at local midnight.
+  for (const key of ["published", "created"]) {
+    const raw = frontmatter?.[key]
+    const date = dates?.[key]
+    if (!raw || !(date instanceof Date) || fallbackDates?.includes(key)) continue
+    const explicit = /^\d{4}-\d{2}-\d{2}$/.test(raw) ? `${raw}T00:00:00` : raw
+    if (new Date(explicit).getTime() === date.getTime()) return date
+  }
+
+  // On Pages the filesystem creation time is the checkout time. Follow renames back to
+  // the original addition and omit untracked articles until they have a reliable date.
+  if (!filePath) return
+  try {
+    const args = ["--literal-pathspecs", "log", "-1", "--follow", "--diff-filter=A", "--format=%aI"]
+    const stamp = execFileSync("git", [...args, "--", filePath], {
+      encoding: "utf8",
+      stdio: "pipe",
+    })
+    const date = new Date(stamp.trim())
+    if (Number.isFinite(date.getTime())) return date
+  } catch {
+    // The site may also be built without Git history.
+  }
+}
+
 async function emit(ctx, content) {
   const cfg = ctx.cfg.configuration
   const base = siteUrl(cfg)
   const articles = []
-  // Quartz assigns the build time to undated pages in its shared search and sitemap index.
   for (const [, { data }] of content) {
-    const { slug, defaultDateType, dates, fallbackDates } = data
+    const { slug } = data
     const entry = ctx.contentIndex.get(slug)
     if (!entry?.content.trim() || data.encrypted) continue
-    const date = dates?.[defaultDateType]
-    if (fallbackDates?.includes(defaultDateType) || !Number.isFinite(date?.getTime())) continue
     if (slug === "index" || slug.endsWith("/index") || slug.startsWith("tags/")) continue
     if (entry.tags.includes("section-index")) continue
+    const date = articleDate(data)
+    if (!date) continue
     const summary =
       data.frontmatter?.description || entry.description || entry.content.slice(0, 240)
     articles.push({ slug, date, title: entry.title, summary })
