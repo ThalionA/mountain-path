@@ -17,6 +17,7 @@ A few representative pieces from across the notebook:
 - [[musings/comfort-creep|Comfort Creep]] — Hedonic adaptation understood through neural gain control, Weber's law, and the problem of maintaining dynamic range with finite response levels.
 - [[musings/zen-in-the-art-of-climbing|Zen in the art of climbing]] — On the trap of grading rocks, wu wei, and why our best climbing performances are the ones where the "I" disappears.
 - [[expeditions/Alps 2026/alps2026|Alps 2026]] — Our first self-guided Alpine trip in the Walliser Alps and Monte Rosa (plus the full [[expeditions/Alps 2026/alps2026-costs|cost breakdown]]).
+- [[expeditions/everest-base-camp/index|Everest Base Camp 2023]] — Our trek through the Khumbu, with the [[expeditions/everest-base-camp/handwritten-journal|notebook I kept along the way]].
 - [[training/logs/index|Monthly training logs]] — Quantified retrospectives across climbing, running, lifting, and recovery telemetry.
 
 ## Sections

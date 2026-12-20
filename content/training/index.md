@@ -17,6 +17,7 @@ I train across several disciplines at once: mainly climbing (mostly bouldering, 
 
 ## Principles, nutrition & rehab
 - [[training-principles|Training principles]]: The basic rules (specificity, progressive overload, recovery) that sit underneath everything else.
+- [[expeditions/everest-base-camp/training-plan|Training for Everest Base Camp]] — the 16 weeks of running, lifting and loaded uphill carries I did before the trek in 2023.
 - [[consistency|Consistency]] and [[simplicity|Simplicity]]: Why repeatable habits and fewer daily decisions beat complicated plans.
 - [[nutrition|Nutrition]]: What I actually eat, why boring anchor meals work as a "decision Occam's razor", and my [[homemade-protein-bar-recipe|homemade protein bar recipe]].
 - [[brachialis-rehab-schedule|Brachialis tendon rehab]]: The three-phase loading progression (band, weights, wall) I used to settle climber's elbow.

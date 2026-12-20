@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Everest Base Camp 2023 — Handwritten journal</title>
+  <style>
+    :root { --accent: #157878; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: #1c1c1c;
+      font-family: "Open Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #fff;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .book-wrap {
+      max-width: 680px;
+      min-height: 100svh;
+      display: grid;
+      align-content: center;
+      margin: 0 auto;
+      padding: 8px;
+    }
+    .stage {
+      position: relative;
+      width: 100%;
+      /* journal pages are roughly portrait; keep a stable aspect box */
+      aspect-ratio: 1536 / 2040;
+      max-height: max(150px, calc(100svh - 136px));
+      background: #2a2a2a;
+      border-radius: 6px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0,0,0,.45);
+      perspective: 1600px;
+    }
+    .page-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: transparent;
+      opacity: 0;
+      transform: rotateY(-12deg);
+      transition: opacity .28s ease, transform .28s ease;
+      pointer-events: none;
+    }
+    .page-img.is-current {
+      opacity: 1;
+      transform: rotateY(0deg);
+      pointer-events: auto;
+    }
+    /* invisible click zones for prev/next */
+    .tap {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      width: 38%;
+      z-index: 5;
+      cursor: pointer;
+      border: 0;
+      background: transparent;
+      padding: 0;
+    }
+    .tap.prev { left: 0; }
+    .tap.next { right: 0; }
+    .spinner {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      color: #aaa;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 12px;
+    }
+    .controls button {
+      appearance: none;
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      font-size: 15px;
+      font-weight: 700;
+      padding: 9px 18px;
+      min-height: 44px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: filter .15s ease, transform .05s ease;
+    }
+    .controls button:hover { filter: brightness(1.12); }
+    .controls button:active { transform: translateY(1px); }
+    .controls button:disabled {
+      opacity: .35;
+      cursor: not-allowed;
+      filter: none;
+    }
+    .counter {
+      min-width: 72px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      font-size: 14px;
+      color: #ddd;
+    }
+    .hint {
+      text-align: center;
+      margin: 10px 0 0;
+      font-size: 12px;
+      color: #ccc;
+    }
+    a { color: #bce6df; }
+    .links { font-size: 14px; }
+    @media (prefers-reduced-motion: reduce) {
+      .page-img { transition: none; }
+    }
+    @media (max-width: 480px) {
+      .controls { gap: 6px; }
+      .controls button { padding: 9px 14px; font-size: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="book-wrap">
+    <div class="stage" id="stage">
+      <div class="spinner" id="spinner">Loading journal…</div>
+      <button class="tap prev" id="tapPrev" aria-label="Previous page"></button>
+      <button class="tap next" id="tapNext" aria-label="Next page"></button>
+    </div>
+
+    <div class="controls">
+      <button id="btnPrev" aria-label="Previous page">‹ Prev</button>
+      <span class="counter" id="counter" aria-live="polite">1 / 45</span>
+      <button id="btnNext" aria-label="Next page">Next ›</button>
+    </div>
+    <p class="hint links"><a id="scan" href="images/page-01.webp" target="_blank" rel="noopener">Full-size scan</a> · <a id="entry" href="daily-logs#day-1" target="_top">Typed entry</a></p>
+    <p class="hint">Use the buttons, arrow keys, tap the sides, or swipe.</p>
+  </div>
+
+  <script>
+    (function () {
+      var TOTAL = 45;
+      var stage = document.getElementById('stage');
+      var spinner = document.getElementById('spinner');
+      var counter = document.getElementById('counter');
+      var btnPrev = document.getElementById('btnPrev');
+      var btnNext = document.getElementById('btnNext');
+      var tapPrev = document.getElementById('tapPrev');
+      var tapNext = document.getElementById('tapNext');
+
+      var imgs = [];
+      var current = Math.min(TOTAL, Math.max(1, Number(location.hash.match(/^#page-([0-9]+)$/)?.[1]) || 1)) - 1;
+      // First handwritten page for each dated entry, from the headings on the scans.
+      var starts = [[1, 1], [6, 2], [9, 3], [14, 4], [19, 6], [23, 7], [26, 8], [30, 9], [32, 10], [35, 11], [38, 12], [40, 13]];
+      var loaded = {};
+
+      function srcFor(i) { return 'images/page-' + String(i + 1).padStart(2, '0') + '.webp'; }
+
+      function ensureLoaded(i) {
+        if (i < 0 || i >= TOTAL || loaded[i]) return;
+        loaded[i] = true;
+        var el = imgs[i];
+        el.src = srcFor(i);
+      }
+
+      // build the image elements lazily
+      for (var i = 0; i < TOTAL; i++) {
+        var img = document.createElement('img');
+        img.className = 'page-img';
+        img.alt = 'Journal page ' + (i + 1);
+        img.decoding = 'async';
+        img.onload = img.onerror = function () {
+          if (this === imgs[current]) showStatus();
+        };
+        stage.appendChild(img);
+        imgs.push(img);
+      }
+
+      function showStatus() {
+        var image = imgs[current];
+        spinner.hidden = image.complete && image.naturalWidth > 0;
+        spinner.style.display = spinner.hidden ? 'none' : 'flex';
+        spinner.textContent = image.complete ? 'Page unavailable' : 'Loading journal…';
+      }
+
+      function render() {
+        for (var i = 0; i < TOTAL; i++) {
+          imgs[i].classList.toggle('is-current', i === current);
+          imgs[i].setAttribute('aria-hidden', i !== current);
+          if (loaded[i] && Math.abs(i - current) > 1) {
+            imgs[i].removeAttribute('src');
+            loaded[i] = false;
+          }
+        }
+        // preload current + neighbours
+        ensureLoaded(current);
+        ensureLoaded(current + 1);
+        ensureLoaded(current - 1);
+        counter.textContent = (current + 1) + ' / ' + TOTAL;
+        btnPrev.disabled = tapPrev.disabled = current === 0;
+        btnNext.disabled = tapNext.disabled = current === TOTAL - 1;
+        document.getElementById('scan').href = srcFor(current);
+        var day = starts.findLast(function (pair) { return pair[0] <= current + 1; })[1];
+        document.getElementById('entry').href = 'daily-logs#day-' + day;
+        showStatus();
+      }
+
+      function go(delta) {
+        var next = Math.min(TOTAL - 1, Math.max(0, current + delta));
+        if (next === current) return;
+        current = next;
+        history.replaceState(null, '', '#page-' + (current + 1));
+        render();
+      }
+
+      btnPrev.addEventListener('click', function () { go(-1); });
+      btnNext.addEventListener('click', function () { go(1); });
+      tapPrev.addEventListener('click', function () { go(-1); });
+      tapNext.addEventListener('click', function () { go(1); });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'ArrowLeft') { go(-1); }
+        else if (e.key === 'ArrowRight') { go(1); }
+      });
+
+      // touch swipe
+      var startX = null, startY = null;
+      stage.addEventListener('touchstart', function (e) {
+        startX = e.touches.length === 1 ? e.touches[0].clientX : null;
+        startY = e.touches[0].clientY;
+      }, { passive: true });
+      stage.addEventListener('touchend', function (e) {
+        if (startX === null) return;
+        var dx = e.changedTouches[0].clientX - startX;
+        var dy = e.changedTouches[0].clientY - startY;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { go(dx < 0 ? 1 : -1); }
+        startX = null;
+      }, { passive: true });
+
+      render();
+    })();
+  </script>
+</body>
+</html>

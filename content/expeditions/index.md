@@ -16,7 +16,9 @@ For mountain trips, the write-up will have some/all of the following:
 - [[alps2026|Alps 2026]] — Walliser Alps & Monte Rosa, June–July 2026
 	- Peaks: [[pigne-de-la-le|Pigne de la Lé]] · [[pointes-de-mourti|Pointes de Mourti]] · [[bishorn|Bishorn]] · [[vincent-pyramid|Vincent Pyramid]]
 	- [[alps2026-costs|What it cost]] - full expense breakdown
-- [[ebc2023|Everest Base Camp 2023]]
+- [[expeditions/everest-base-camp/index|Everest Base Camp 2023]] — Lukla to Everest Base Camp and back, October–November 2023
+	- [[expeditions/everest-base-camp/daily-logs|Diary]] · [[expeditions/everest-base-camp/handwritten-journal|Original notebook]] · [[expeditions/everest-base-camp/maps-and-routes|Maps and elevation profiles]]
+	- [[expeditions/everest-base-camp/packing-list|What we packed]] · [[expeditions/everest-base-camp/training-plan|Training]] · [[expeditions/everest-base-camp/costs-and-logistics|What it cost]]
 ## Tools
 - [[gpx_files|GPX files for navigation]]
 

@@ -1,0 +1,35 @@
+/* Keep jump targets below the mobile toolbar. */
+body[data-slug^="expeditions/everest-base-camp/"] article [id^="day-"] {
+  scroll-margin-top: 5rem;
+}
+
+@media (max-width: 359px) {
+  body[data-slug^="expeditions/everest-base-camp/"] .page-title,
+  body[data-slug^="expeditions/everest-base-camp/"] .page-title a {
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 520px) {
+  body[data-slug^="expeditions/everest-base-camp/"] article .table-container > table {
+    width: 100%;
+    margin: 1rem 0;
+    padding: 0;
+  }
+
+  body[data-slug^="expeditions/everest-base-camp/"] article .table-container > table :is(th, td) {
+    min-width: 0;
+    padding: 0.4rem 0.25rem;
+    line-height: 1.4;
+  }
+
+  body[data-slug^="expeditions/everest-base-camp/"] article .table-container > table :is(th, td):first-child {
+    white-space: nowrap;
+    padding-right: 0.6rem;
+  }
+
+  body[data-slug^="expeditions/everest-base-camp/"] footer ul {
+    flex-wrap: wrap;
+    row-gap: 0.25rem;
+  }
+}
