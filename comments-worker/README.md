@@ -4,46 +4,41 @@ Login-free comments for The Mountain Path. Cloudflare Worker + D1, free tier.
 
 Paired with the Quartz plugin at `../plugins/open-comments`.
 
-## Deploy (one-off)
+## Production setup
 
-Wrangler is a devDependency here, so use `npx wrangler` — no global install.
+The Worker at `https://mountainpath-comments.theoamvr.workers.dev` serves
+`https://themountainpath.uk`. Comments are keyed by page slug, so the domain
+change preserves conversations. The original D1 schema works as it stands.
 
-```bash
-npm install
-npx wrangler login
-npx wrangler d1 create mountainpath-comments   # paste database_id into wrangler.toml
-npx wrangler d1 execute mountainpath-comments --remote --file=./schema.sql
-npx wrangler secret put IP_SALT                # paste: openssl rand -hex 32
-npx wrangler deploy
-```
+1. In Cloudflare Email Service, onboard `themountainpath.uk` for Email Sending
+   and verify the site inbox under Destination addresses. The [free plan](https://developers.cloudflare.com/email-service/platform/pricing/)
+   permits sending to verified destinations.
+2. Keep the existing `DB` binding and `IP_SALT` secret. For a new installation,
+   create the D1 database, use its ID in `wrangler.toml`, apply `schema.sql`
+   once and set a random `IP_SALT`. Never replace production secrets on routine deploys.
+3. Set `MOD_SECRET` once with `openssl rand -hex 32 | npx wrangler secret put MOD_SECRET`.
+   Changing it invalidates links in earlier moderation emails.
+4. Run `npm ci`, `npm test`, then `npx wrangler deploy` from this directory
+   with an authorised Wrangler session. The [send_email binding](https://developers.cloudflare.com/email-service/configuration/send-bindings/)
+   named `NOTIFY` restricts delivery to the same verified address as `NOTIFY_TO`.
+   Dashboard deployments must also keep the bindings, secrets and the three
+   plain variables in `wrangler.toml`. For a single ES module, run
+   `npx --no-install esbuild src/index.js --bundle --format=esm --external:cloudflare:sockets --outfile=/tmp/mountainpath-comments.mjs`.
 
-`wrangler deploy` prints the worker URL. Put it in `quartz.config.yaml` under the
-`./plugins/open-comments` entry as `apiUrl`, and set `enabled: true`.
+Each new comment stays private pending approval. The owner gets an email from
+`comments@themountainpath.uk` with signed Approve and Delete links. Each opens
+a confirmation page and requires a button press. If delivery fails, the comment
+remains in D1 and the Worker logs an error code. No commenter email address is
+stored or mailed in this mode. Buttondown handles newsletter subscriptions separately.
 
-## Email notifications (added 2026-10-09)
+### Optional legacy SMTP mode
 
-Mail goes out over Gmail SMTP as `SMTP_USER` (see `wrangler.toml`). No domain needed.
-
-1. On the `SMTP_USER` Google account: turn on 2-Step Verification, then create an
-   app password at <https://myaccount.google.com/apppasswords>.
-2. Set the two secrets, then migrate and deploy, in this order:
-
-```bash
-npx wrangler secret put SMTP_PASS                              # paste the app password
-openssl rand -hex 32 | npx wrangler secret put MOD_SECRET
-npx wrangler d1 execute mountainpath-comments --remote --file=./migrations/0001_email.sql
-npx wrangler deploy
-```
-
-Mail stays off until both secrets exist, so comments keep working throughout.
-
-- **You** get an email per new comment, with Approve / Delete links.
-- **Commenters** who leave an (optional) email get one when another comment on the
-  same page is approved. Only addresses on approved comments are ever mailed; every
-  mail has a one-click unsubscribe, which also deletes the stored address for that page.
-- Links are HMAC-signed with `MOD_SECRET`. Opening one shows a confirm button; nothing
-  changes until you press it, so mail-client link scanners can't approve anything.
-- Send failures are logged, never block the comment: `npx wrangler tail`.
+To run a separate installation with thread notifications, omit `NOTIFY`, set
+`SMTP_USER` and its `SMTP_PASS` app password, and keep `NOTIFY_TO`, `SITE_URL`
+and `MOD_SECRET`. Only this mode needs the `email` column. For an older database
+without it, apply `migrations/0001_email.sql` once before enabling SMTP.
+Only approved commenters who provided an address receive follow-up messages,
+which include a per-page unsubscribe link.
 
 ## Tests
 
@@ -51,8 +46,8 @@ Mail stays off until both secrets exist, so comments keep working throughout.
 npm test
 ```
 
-26 tests: a stubbed D1, plus real SQLite (`node:sqlite`) loaded from `schema.sql` and a
-fake SMTP server for the notification paths. No Cloudflare account or network needed.
+Tests use a stubbed D1, in-memory SQLite with and without the optional email
+column, a fake Email Sending binding and a fake SMTP server. They run offline.
 
 ## Moderation
 
@@ -85,11 +80,5 @@ npx wrangler d1 execute mountainpath-comments --remote \
 ## Not in v1
 
 - Turnstile (add if bots get through the honeypot)
-- Threading / replies (follow-up emails cover "someone answered")
+- Threading / replies
 - A moderation dashboard — approve from the email, or use `wrangler`
-
-## When you move to a custom domain
-
-Add the new origin to `ALLOWED_ORIGINS` in `wrangler.toml` and `wrangler deploy`.
-Comments key off the Quartz page slug, not the URL, so existing threads survive
-the move.

@@ -2,7 +2,7 @@
 // POST /api/comments  -> store a comment as unapproved, email the owner
 // GET  /api/comments?slug=... -> list approved comments for a page
 // GET  /api/moderate?a=approve|delete|unsub&id=..&s=sig -> confirm page
-// POST /api/moderate?... -> do it (approve also emails earlier commenters who opted in)
+// POST /api/moderate?... -> do it (thread notifications only in legacy SMTP mode)
 import { sendMail } from "./mail.js"
 
 const MAX_AUTHOR = 60
@@ -32,9 +32,12 @@ function hmacKey(env) {
   )
 }
 
-async function actionUrl(env, origin, a, id) {
+// Never build signed links from a request hostname or forwarded headers.
+const WORKER_ORIGIN = "https://mountainpath-comments.theoamvr.workers.dev"
+
+async function actionUrl(env, a, id) {
   const sig = hex(await crypto.subtle.sign("HMAC", await hmacKey(env), enc.encode(`${a}:${id}`)))
-  return `${origin}/api/moderate?a=${a}&id=${id}&s=${sig}`
+  return `${WORKER_ORIGIN}/api/moderate?a=${a}&id=${id}&s=${sig}`
 }
 
 async function verify(env, a, id, sig) {
@@ -42,8 +45,8 @@ async function verify(env, a, id, sig) {
   return crypto.subtle.verify("HMAC", await hmacKey(env), bytes, enc.encode(`${a}:${id}`))
 }
 
-// Mail stays off until both secrets are set, so a half-configured deploy still takes comments.
-const mailOn = (env) => Boolean(env.SMTP_PASS && env.MOD_SECRET)
+// The restricted binding takes precedence, even if an old SMTP secret still exists.
+const smtpOn = (env) => Boolean(!env.NOTIFY && env.SMTP_USER && env.SMTP_PASS && env.MOD_SECRET)
 
 function corsHeaders(env, req) {
   const allowed = (env.ALLOWED_ORIGINS || "")
@@ -73,28 +76,39 @@ function page(inner, status = 200) {
     `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">` +
       `<meta name="color-scheme" content="light dark"><title>The Mountain Path</title>` +
       `<body style="font:16px/1.5 system-ui,sans-serif;max-width:36rem;margin:2rem auto;padding:0 1rem">${inner}</body>`,
-    { status, headers: { "Content-Type": "text/html; charset=utf-8" } },
+    {
+      status,
+      headers: {
+        "Content-Type": "text/html; charset=utf-8",
+        "Cache-Control": "no-store",
+        "Referrer-Policy": "no-referrer",
+      },
+    },
   )
 }
 
-async function notifyOwner(env, origin, c) {
-  await sendMail(env, {
-    to: env.NOTIFY_TO,
-    subject: `New comment on ${c.slug} from ${c.author}`,
-    text: [
-      `${c.author}${c.email ? ` <${c.email}>` : ""} on ${env.SITE_URL}/${c.slug}:`,
-      "",
-      c.body,
-      "",
-      `Approve: ${await actionUrl(env, origin, "approve", c.id)}`,
-      `Delete:  ${await actionUrl(env, origin, "delete", c.id)}`,
-    ].join("\n"),
-  })
+async function notifyOwner(env, c) {
+  const approve = await actionUrl(env, "approve", c.id)
+  const remove = await actionUrl(env, "delete", c.id)
+  const subject = `New comment on ${c.slug} from ${c.author}`.replace(/[\r\n]+/g, " ").slice(0, 120)
+  const intro = `${c.author}${c.email ? ` <${c.email}>` : ""} on ${env.SITE_URL}/${c.slug}:`
+  const text = [intro, "", c.body, "", `Approve: ${approve}`, `Delete:  ${remove}`].join("\n")
+  const message = { to: env.NOTIFY_TO, subject, text }
+  if (env.NOTIFY) {
+    return env.NOTIFY.send({
+      ...message,
+      from: "comments@themountainpath.uk",
+      html:
+        `<p>${esc(intro)}</p><blockquote>${esc(c.body).replaceAll("\n", "<br>")}</blockquote>` +
+        `<p><a href="${esc(approve)}">Approve</a> · <a href="${esc(remove)}">Delete</a></p>`,
+    })
+  }
+  return sendMail(env, message)
 }
 
 // Everyone else on the page who left an email and whose own comment was approved.
 // Approval gates it: an address typed into a spam comment never gets mail.
-async function notifyThread(env, origin, c) {
+async function notifyThread(env, c) {
   const { results } = await env.DB.prepare(
     "SELECT MIN(id) AS id, email FROM comments WHERE slug = ? AND approved = 1 AND email IS NOT NULL AND id != ? GROUP BY email",
   )
@@ -102,7 +116,7 @@ async function notifyThread(env, origin, c) {
     .all()
   for (const r of results || []) {
     if (r.email === c.email) continue
-    const unsub = await actionUrl(env, origin, "unsub", r.id)
+    const unsub = await actionUrl(env, "unsub", r.id)
     await sendMail(env, {
       to: r.email,
       subject: `New comment on ${c.slug}`,
@@ -134,9 +148,9 @@ async function moderate(req, env, ctx, url) {
     return page("<p>This link is invalid.</p>", 403)
   }
 
-  const c = await env.DB.prepare(
-    "SELECT id, slug, author, body, email, approved FROM comments WHERE id = ?",
-  )
+  // The original D1 table has no email column. Only SMTP uses that optional migration.
+  const fields = smtpOn(env) || a === "unsub" ? "id, slug, author, body, email" : "id, slug, author, body"
+  const c = await env.DB.prepare(`SELECT ${fields} FROM comments WHERE id = ?`)
     .bind(id)
     .first()
   if (!c) return page("<p>That comment no longer exists.</p>", 404)
@@ -159,8 +173,8 @@ async function moderate(req, env, ctx, url) {
       .bind(id)
       .run()
     // changes = 0 on a second click, so the thread isn't emailed twice.
-    if (meta.changes && mailOn(env)) {
-      ctx.waitUntil(notifyThread(env, url.origin, c).catch((e) => console.error("thread", e)))
+    if (meta.changes && smtpOn(env)) {
+      ctx.waitUntil(notifyThread(env, c).catch((e) => console.error("thread", e)))
     }
     return page(`<p>Approved. <a href="${esc(env.SITE_URL)}/${esc(c.slug)}">See it live</a>.</p>`)
   }
@@ -205,7 +219,7 @@ export default {
       const slug = String(payload.slug || "").trim()
       const author = String(payload.author || "").trim()
       const body = String(payload.body || "").trim()
-      const email = String(payload.email || "").trim().toLowerCase()
+      const email = smtpOn(env) ? String(payload.email || "").trim().toLowerCase() : ""
       const honeypot = String(payload.website || "").trim()
 
       // Honeypot tripped: report success, store nothing. Bots get no signal.
@@ -233,15 +247,18 @@ export default {
         return json({ error: "too many comments — try again later" }, 429, headers)
       }
 
-      const { meta } = await env.DB.prepare(
-        "INSERT INTO comments (slug, author, body, ip_hash, created_at, email, approved) VALUES (?, ?, ?, ?, ?, ?, 0)",
-      )
-        .bind(slug, author, body, ipHash, now, email || null)
-        .run()
+      const insert = email
+        ? env.DB.prepare(
+            "INSERT INTO comments (slug, author, body, ip_hash, created_at, email, approved) VALUES (?, ?, ?, ?, ?, ?, 0)",
+          ).bind(slug, author, body, ipHash, now, email)
+        : env.DB.prepare(
+            "INSERT INTO comments (slug, author, body, ip_hash, created_at, approved) VALUES (?, ?, ?, ?, ?, 0)",
+          ).bind(slug, author, body, ipHash, now)
+      const { meta } = await insert.run()
 
-      if (mailOn(env)) {
+      if (env.MOD_SECRET && env.NOTIFY_TO && (env.NOTIFY || smtpOn(env))) {
         const c = { id: meta.last_row_id, slug, author, body, email }
-        ctx.waitUntil(notifyOwner(env, url.origin, c).catch((e) => console.error("owner", e)))
+        ctx.waitUntil(notifyOwner(env, c).catch((e) => console.error("owner", e.code || e.name)))
       }
       return json({ ok: true, pending: true }, 201, headers)
     }

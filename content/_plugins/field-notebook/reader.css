@@ -689,10 +689,6 @@ html[saved-theme="dark"] .fullDesk .asideNote {
   color: var(--ink);
   font: 440 16px/1.45 var(--sans);
 }
-/* The live moderation service does not offer thread subscriptions. */
-.open-comments :is(.oc-email, #oc-email-note) {
-  display: none;
-}
 :is(.fn-home, .fullDesk) .open-comments :is(.oc-sub-label, .oc-title) {
   color: var(--ink);
   font: 500 25px/1.2 var(--serif);

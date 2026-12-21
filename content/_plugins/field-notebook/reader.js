@@ -89,8 +89,6 @@
   }
 
   function bindReader() {
-    const label = document.querySelector(".oc-sub-label")
-    if (label) label.textContent = "Subscribe to The Mountain Path by email"
     const desk = document.querySelector(".fullDesk")
     if (!desk) return
     const sheet = desk.querySelector(".sheet")

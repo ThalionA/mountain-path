@@ -73,11 +73,9 @@ function ocSetup() {
   var form = document.createElement("form")
   form.className = "oc-form"
   form.innerHTML = [
-    '<input class="oc-input oc-name" name="author" maxlength="60" placeholder="Your name" required autocomplete="name">',
-    '<input class="oc-input oc-email" name="email" type="email" maxlength="254" placeholder="Email (optional)" aria-label="Email (optional)" aria-describedby="oc-email-note" autocomplete="email">',
-    '<span id="oc-email-note" class="oc-note">Optional: get an email when someone else comments here. Never shown; one-click unsubscribe.</span>',
+    '<input class="oc-input oc-name" name="author" maxlength="60" placeholder="Your name" aria-label="Your name" required autocomplete="name">',
     '<input class="oc-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">',
-    '<textarea class="oc-input oc-body" name="body" maxlength="4000" rows="4" placeholder="Leave a comment" required></textarea>',
+    '<textarea class="oc-input oc-body" name="body" maxlength="4000" rows="4" placeholder="Leave a comment" aria-label="Leave a comment" required></textarea>',
     '<div class="oc-actions"><button type="submit" class="oc-submit">Post comment</button>',
     '<span class="oc-note">Comments are moderated before they appear.</span></div>',
     '<p class="oc-status" role="status"></p>'
@@ -107,7 +105,6 @@ function ocSetup() {
         slug: slug,
         author: form.author.value,
         body: form.body.value,
-        email: form.email.value,
         website: form.website.value
       })
     })
@@ -214,6 +211,8 @@ const CSS = `
 .open-comments .oc-submit:disabled { opacity: 0.6; cursor: default; }
 .open-comments .oc-note { font-size: 0.8rem; color: var(--gray); }
 .open-comments .oc-status:empty { display: none; }
+.open-comments .oc-privacy { margin-top: 1.25rem; font-size: 0.9rem; }
+.open-comments .oc-privacy summary { cursor: pointer; }
 .open-comments .oc-status { margin: 0; font-size: 0.85rem; color: var(--gray); }
 `
 
@@ -238,7 +237,7 @@ export const OpenComments = (opts) => {
           target: "_blank",
           rel: "noopener",
         },
-        h("label", { for: "oc-sub-email", class: "oc-sub-label" }, "Get new posts by email"),
+        h("label", { for: "oc-sub-email", class: "oc-sub-label" }, "Subscribe to The Mountain Path by email"),
         h(
           "div",
           { class: "oc-sub-row" },
@@ -265,6 +264,14 @@ export const OpenComments = (opts) => {
       },
       subscribe,
       h("div", { class: "oc-mount" }),
+      h(
+        "details",
+        { class: "oc-privacy oc-note" },
+        h("summary", null, "Privacy"),
+        h("p", null, "GoatCounter counts page visits. Buttondown manages email subscriptions. You can unsubscribe using the link in any newsletter."),
+        h("p", null, "Cloudflare stores your comment and display name. Theo reviews them before they appear here. The site uses a salted hash of your IP address to limit spam."),
+        h("a", { href: "mailto:mountainpath.theo@gmail.com" }, "Contact Theo about your data"),
+      ),
     )
   }
 

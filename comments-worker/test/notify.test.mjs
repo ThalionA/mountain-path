@@ -111,6 +111,62 @@ function setup() {
   return { env, DB, smtp, call, links }
 }
 
+test("the restricted binding sends signed links on the original D1 schema without SMTP", async () => {
+  const { DB, env, call, links } = setup()
+  DB.raw.exec("ALTER TABLE comments DROP COLUMN email")
+  delete env.SMTP_PASS
+  delete env.SMTP_USER
+  const sent = []
+  env.NOTIFY = { send: async (msg) => sent.push(msg) }
+  const r = await call("POST", "https://preview.invalid/api/comments", {
+    slug: "musings/zen", author: "Ana\r\nBcc: someone", body: "<b>One</b>\nSecond line", email: "hidden@x.io",
+  })
+  assert.equal(r.status, 201)
+  assert.equal(sent.length, 1)
+  const [m] = sent
+  assert.equal(m.from, "comments@themountainpath.uk")
+  assert.equal(m.to, "owner@x.io")
+  assert.doesNotMatch(m.subject, /[\r\n]/)
+  assert.doesNotMatch(m.text + m.html, /hidden@x.io|preview\.invalid/)
+  assert.match(m.html, /&#60;b&#62;One&#60;\/b&#62;<br>Second line/)
+  const { Approve, Delete } = links(m.text)
+  for (const url of [Approve, Delete]) {
+    assert.equal(new URL(url).origin, "https://mountainpath-comments.theoamvr.workers.dev")
+    assert.equal((await call("GET", url)).status, 200)
+  }
+  assert.equal(DB.raw.prepare("SELECT approved FROM comments").get().approved, 0)
+  assert.equal((await call("POST", Approve)).status, 200)
+  assert.equal(DB.raw.prepare("SELECT approved FROM comments").get().approved, 1)
+  assert.equal(sent.length, 1)
+  assert.equal((await call("POST", Delete)).status, 200)
+  assert.equal(DB.raw.prepare("SELECT COUNT(*) AS n FROM comments").get().n, 0)
+})
+
+test("owner-only mode ignores supplied addresses and prevents legacy thread mail", async () => {
+  const { DB, env, smtp, call, links } = setup()
+  DB.raw.exec("INSERT INTO comments (slug, author, body, ip_hash, created_at, approved, email) VALUES ('s', 'A', 'B', 'h', 0, 1, 'earlier@x.io')")
+  const sent = []
+  env.NOTIFY = { send: async (msg) => sent.push(msg) }
+  await call("POST", "/api/comments", { slug: "s", author: "A", body: "B", email: "reader@x.io" })
+  assert.equal(DB.raw.prepare("SELECT email FROM comments WHERE approved = 0").get().email, null)
+  await call("POST", links(sent[0].text).Approve)
+  assert.equal(sent.length, 1)
+  assert.equal(smtp.sent.length, 0)
+})
+
+test("no moderation secret or a binding failure leaves new comments pending", async (t) => {
+  const { DB, env, call } = setup()
+  const log = t.mock.method(console, "error", () => {})
+  env.NOTIFY = { send: async () => { throw Object.assign(new Error("drop"), { code: "E_TEST" }) } }
+  const input = { slug: "s", author: "A", body: "B" }
+  assert.equal((await call("POST", "/api/comments", input)).status, 201)
+  delete env.MOD_SECRET
+  assert.equal((await call("POST", "/api/comments", input)).status, 201)
+  assert.equal(log.mock.callCount(), 1)
+  assert.deepEqual(log.mock.calls[0].arguments, ["owner", "E_TEST"])
+  assert.equal(DB.raw.prepare("SELECT COUNT(*) AS n FROM comments WHERE approved = 0").get().n, 2)
+})
+
 test("a new comment emails the owner approve/delete links; the email is stored, never served", async () => {
   const { DB, smtp, call, links } = setup()
   const r = await call("POST", "/api/comments", { slug: "musings/zen", author: "Ana", body: "Lovely — ευχαριστώ", email: "Ana@Ex.com " })
