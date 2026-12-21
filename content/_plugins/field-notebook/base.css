@@ -1,0 +1,69 @@
+@font-face {
+  font-family: "Path News";
+  font-weight: 200 800;
+  font-display: swap;
+  src: url("field/text.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Path News";
+  font-weight: 200 800;
+  font-style: italic;
+  font-display: swap;
+  src: url("field/italic.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Path Sans";
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("field/sans.woff2") format("woff2");
+}
+:root {
+  --serif: "Path News", Georgia, serif;
+  --sans: "Path Sans", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  --ink: #162d2b;
+  --paper: #f8f4e8;
+  --mark: #ab3e20;
+  --muted: #586158;
+  --fine: color-mix(in srgb, var(--ink) 15%, transparent);
+  --rule: color-mix(in srgb, var(--ink) 25%, transparent);
+  --bodyFont: var(--serif);
+  --headerFont: var(--serif);
+  --codeFont: "SFMono-Regular", Menlo, Consolas, monospace;
+  color-scheme: light;
+}
+:root[saved-theme="dark"] {
+  --ink: #ebe5cf;
+  --paper: #1d2926;
+  --mark: #ff956e;
+  --muted: #c2c0b2;
+  color-scheme: dark;
+}
+:root[saved-theme="dark"] img[src$="/engraving.svg"] {
+  content: url("/attachments/engraving-dark.svg");
+}
+html,
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--serif);
+  -webkit-font-smoothing: antialiased;
+}
+#quartz-root.page[data-frame="field-notebook"],
+#quartz-root.page[data-frame="field-notebook"] #quartz-body {
+  display: block;
+  max-width: none;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+}
+#quartz-body,
+#quartz-body *,
+#quartz-body *::before,
+#quartz-body *::after {
+  box-sizing: border-box;
+}
+#quartz-body :focus-visible {
+  outline: 2px solid var(--mark);
+  outline-offset: 3px;
+}

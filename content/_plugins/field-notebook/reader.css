@@ -1,0 +1,943 @@
+/* Controls shared with the notebook cover. */
+:is(.fn-home, .fullDesk) .ico {
+  display: inline-block;
+  flex: none;
+  width: 18px;
+  height: 18px;
+  vertical-align: middle;
+}
+:is(.fn-home, .fullDesk) .bare,
+.fullDesk .deskFind {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 40px;
+  min-width: 30px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: 520 14px/1.25 var(--sans);
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+:is(.fn-home, .fullDesk) .bare > .ico {
+  width: 19px;
+  height: 19px;
+}
+:is(.fn-home, .fullDesk) .atDark,
+html[saved-theme="dark"] :is(.fn-home, .fullDesk) .atLight {
+  display: none;
+}
+html[saved-theme="dark"] :is(.fn-home, .fullDesk) .atDark {
+  display: inline;
+}
+:is(.fn-home, .fullDesk) :focus-visible {
+  outline: 2px solid var(--mark);
+  outline-offset: 3px;
+}
+:is(.fn-home, .fullDesk) :is(.bare, .deskFind):hover {
+  color: var(--mark);
+}
+
+/* A fixed-width notebook index, a fluid text column and an optional margin. */
+.fullDesk {
+  --index-width: clamp(190px, 21%, 275px);
+  --leaf-width: min(29%, 30rem);
+  display: grid;
+  grid-template-columns: var(--index-width) minmax(0, 1fr);
+  min-height: 100dvh;
+  background: var(--paper);
+  color: var(--ink);
+  font: 400 16px/1.45 var(--sans);
+}
+.fullDesk.opened {
+  grid-template-columns: var(--index-width) minmax(0, 1fr) var(--leaf-width);
+}
+.fullDesk.focusOn {
+  grid-template-columns: minmax(0, 1fr);
+}
+.fullDesk :is(.deskSide, .sheet, .leaf) {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.fullDesk :is(.deskSide, .leaf) {
+  position: sticky;
+  top: 0;
+  align-self: start;
+  height: 100dvh;
+  overflow: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+  background: var(--paper);
+}
+.fullDesk .deskSide {
+  padding: 18px clamp(16px, 2vw, 30px) 32px;
+  border-right: 1px solid var(--fine);
+}
+.fullDesk .brand {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 11px;
+  padding: 7px 0;
+  font: 500 clamp(17px, 2vw, 26px)/1.05 var(--serif);
+  letter-spacing: -0.046em;
+  text-align: center;
+}
+.fullDesk .brand span {
+  margin-top: 0.14em;
+}
+.fullDesk :is(img.smallPrint, .smallPrint img) {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1120 / 304;
+  margin: 0;
+  border-radius: 0;
+  border-bottom: 1px solid var(--ink);
+}
+.fullDesk .deskFind {
+  width: 100%;
+  min-height: 44px;
+  justify-content: flex-start;
+  margin: 16px 0 24px;
+  border-block: 1px solid var(--rule);
+}
+.fullDesk .dlabel {
+  font: italic 480 clamp(18px, 1.65vw, 22px)/1.18 var(--serif);
+  letter-spacing: -0.018em;
+  color: var(--muted);
+  margin: 0;
+}
+.fullDesk .deskSide nav {
+  margin: 6px 0 16px;
+}
+.fullDesk .deskSide nav a {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 9px 0;
+  border-bottom: 1px solid var(--fine);
+  font: 470 clamp(16px, 1.5vw, 20px)/1.15 var(--serif);
+  letter-spacing: -0.017em;
+}
+.fullDesk .deskSide nav .ico {
+  display: none;
+}
+.fullDesk .sidenote {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+}
+.fullDesk .sidenote .bare {
+  font-size: 13px;
+  gap: 6px;
+  white-space: nowrap;
+}
+.fullDesk .deskSide .ico {
+  width: 17px;
+  height: 17px;
+}
+.fullDesk
+  :is(.deskSide, .readingTop, .leaf header, .deskLinks, .outline, .stamp, .noteEnd, .page-listing)
+  a {
+  color: inherit;
+  text-decoration: none;
+  background: none;
+}
+.fullDesk .deskSide nav a.current,
+.fullDesk .outline a[aria-current="location"] {
+  color: var(--mark);
+  font-style: italic;
+  font-weight: 570;
+}
+.fullDesk .readingTop,
+.fullDesk .leaf header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 63px;
+  padding: 0 clamp(18px, 3.1vw, 64px);
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  font: 470 14px/1.2 var(--sans);
+  color: var(--muted);
+  border-bottom: 1px solid var(--fine);
+  background: var(--paper);
+}
+.fullDesk .readingTop > div {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-left: auto;
+}
+.fullDesk .readingTop > .ico {
+  width: 12px;
+}
+.fullDesk .topBack {
+  white-space: nowrap;
+}
+.fullDesk .readingTop .sectionJump {
+  display: inline-flex;
+  align-items: center;
+  min-height: 42px;
+  font: inherit;
+  text-align: left;
+  color: var(--mark);
+}
+.fullDesk
+  :is(.deskSide, .readingTop, .leaf header, .deskLinks, .outline, .stamp, .noteEnd, .page-listing)
+  a:hover {
+  color: var(--mark);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* A note and its publication details. */
+.fullDesk .textBody {
+  padding: clamp(34px, 4.2vw, 72px) clamp(25px, 4vw, 70px) 70px;
+  max-width: 850px;
+  margin: auto;
+}
+.fullDesk .textBody > .smallPrint {
+  display: none;
+}
+.fullDesk .textBody > h1,
+.fullDesk .parallelTitle {
+  font: 500 clamp(40px, 5.16vw, 78px)/1.04 var(--serif);
+  margin: 0;
+  letter-spacing: -0.046em;
+  color: var(--ink);
+  text-wrap: balance;
+}
+.fullDesk .textBody > h1.longTitle {
+  font-size: clamp(34px, 4.35vw, 64px);
+}
+.fullDesk .textBody > h1:not(:has(+ .stamp)) {
+  margin-bottom: 0.6em;
+}
+.fullDesk .textBody > h1 em {
+  color: var(--mark);
+  font-style: italic;
+}
+.fullDesk .stamp {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+  color: var(--muted);
+  font: italic 420 clamp(16px, 1.42vw, 19px)/1.35 var(--serif);
+  margin: 18px 0 clamp(24px, 3vw, 45px);
+}
+.fullDesk .stamp a {
+  font: inherit;
+}
+.fullDesk .stamp span:empty {
+  display: block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: var(--mark);
+}
+.fullDesk .stamp:empty {
+  margin-block: 0 1.65em;
+}
+.fullDesk .noteEnd {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  color: var(--muted);
+  margin-top: 2.2em;
+  padding-top: 10px;
+  border-top: 1px solid var(--rule);
+}
+
+/* Contents and linked articles occupy the same margin. */
+.fullDesk .leaf {
+  border-left: 1px solid var(--fine);
+  scroll-padding-top: 5rem;
+}
+.fullDesk .leaf > [hidden] {
+  display: none !important;
+}
+.fullDesk .asideNote {
+  --paper: #f1ecdd;
+}
+html[saved-theme="dark"] .fullDesk .asideNote {
+  --paper: #243330;
+}
+.fullDesk .leaf header {
+  padding-inline: 7%;
+  gap: 6px;
+}
+.fullDesk .leaf header .dlabel {
+  margin-right: auto;
+  white-space: nowrap;
+}
+.fullDesk .asideNote header {
+  padding-inline: 5%;
+}
+.fullDesk .asideNote header .bare {
+  min-width: 24px;
+}
+.fullDesk .asideNote header .ico {
+  width: 16px;
+}
+.fullDesk .leaf .openFull {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 40px;
+  font: 550 13px/1.2 var(--sans);
+  color: var(--mark);
+  white-space: nowrap;
+}
+.fullDesk .openFull .ico {
+  width: 15px;
+}
+.fullDesk .leafText {
+  padding: clamp(24px, 3.25vw, 55px) 9%;
+}
+.fullDesk .marginList .leafText {
+  padding: clamp(22px, 2.8vw, 46px) 8%;
+}
+.fullDesk .leaf .enso {
+  display: block;
+  width: 35%;
+  max-width: 110px;
+  aspect-ratio: 1;
+  margin: 0 0 20px;
+  transform: rotate(21deg);
+}
+.fullDesk .parallelTitle {
+  font-size: clamp(27px, 3vw, 44px);
+  line-height: 1.06;
+  letter-spacing: -0.036em;
+}
+.fullDesk .leaf .stamp {
+  margin: 11px 0 25px;
+  font-size: 16px;
+}
+.fullDesk :is(.outline, .deskLinks) > a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 43px;
+  padding: 11px 0;
+  border-bottom: 1px solid var(--fine);
+  font: 480 clamp(17px, 1.5vw, 20px)/1.22 var(--serif);
+  overflow-wrap: anywhere;
+}
+.fullDesk .outline > a {
+  justify-content: flex-start;
+  align-items: baseline;
+  font: 450 clamp(16px, 1.46vw, 20px)/1.25 var(--serif);
+  letter-spacing: -0.012em;
+}
+.fullDesk .outline small {
+  color: var(--mark);
+  font: 500 12px/1 var(--sans);
+  font-variant-numeric: tabular-nums;
+  flex: 0 0 2ch;
+  white-space: nowrap;
+}
+.fullDesk .deskLinks .ico {
+  width: 16px;
+  height: 16px;
+  color: var(--mark);
+}
+.fullDesk .deskLinks .dlabel {
+  margin-bottom: 4px;
+}
+.fullDesk :is(.outline, .deskLinks) + .deskLinks,
+.fullDesk .textBody .deskLinks {
+  margin-top: 30px;
+}
+.fullDesk .textBody .deskLinks > a {
+  font-size: clamp(18px, 2vw, 24px);
+}
+.fullDesk .explore {
+  margin-top: 2rem;
+  border-top: 1px solid var(--rule);
+}
+.fullDesk .explore summary {
+  cursor: pointer;
+  padding-block: 1rem;
+  font: 500 20px/1.3 var(--serif);
+}
+.fullDesk .explore summary:hover {
+  color: var(--mark);
+}
+
+/* Keep Quartz's generated Markdown structure, captions, maths and interactions. */
+.fullDesk .textBody > .popover-hint > article,
+.fullDesk :is(.textBody, [data-preview-body]) > article {
+  min-width: 0;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  font: 410 clamp(18px, 1.94vw, 21px)/1.58 var(--serif);
+}
+.fullDesk .leaf [data-preview-body] > article {
+  font-size: clamp(16px, 1.56vw, 18px);
+  line-height: 1.49;
+}
+.fullDesk article:not(.oc-comment) :is(p, ul, ol, li, tr, td) {
+  color: inherit;
+  line-height: inherit;
+  overflow-wrap: inherit;
+}
+.fullDesk article:not(.oc-comment) p {
+  margin: 0 0 1.06em;
+}
+.fullDesk article :is(h1, h2, h3, h4, h5, h6) {
+  color: var(--ink);
+  font: 550 1.61em/1.13 var(--serif);
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  margin: 1.5em 0 0.58em;
+}
+.fullDesk article :is(h3, h4, h5, h6) {
+  font-size: 1.26em;
+}
+.fullDesk article h1:not([id]),
+.fullDesk article .markdown-preview-view > :first-child > :first-child {
+  margin-top: 0;
+}
+.fullDesk .leaf article :is(h1, h2, h3, h4, h5, h6) {
+  font: 560 1.16em/1.22 var(--serif);
+  letter-spacing: -0.014em;
+}
+.fullDesk article :is(ul, ol) {
+  padding-left: 1.24em;
+  margin: 0 0 1.24em;
+}
+.fullDesk article li {
+  margin: 0.53em 0;
+  padding-left: 0.11em;
+}
+.fullDesk article li::marker {
+  color: var(--mark);
+  font-size: 0.89em;
+}
+.fullDesk article li > p:last-child,
+.fullDesk article .callout-content > *:last-child {
+  margin-bottom: 0;
+}
+.fullDesk article li > :is(ul, ol) {
+  margin-bottom: 0.8em;
+}
+.fullDesk article blockquote {
+  margin: 1.4em 0;
+  padding: 0 0 0 1em;
+  border-left: 2px solid var(--mark);
+  font-style: italic;
+}
+.fullDesk article .callout {
+  margin: 1.4em 0;
+  padding: 1em 0;
+  border: 0;
+  border-block: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+}
+.fullDesk .callout-title {
+  font: 610 0.88em/1.36 var(--sans);
+  margin-bottom: 0.7em;
+  color: var(--mark);
+}
+.fullDesk article hr {
+  margin: 1.8em 0;
+  border: 0;
+  border-top: 1px solid var(--rule);
+}
+.fullDesk article strong {
+  font-weight: 630;
+}
+.fullDesk article :is(code, kbd) {
+  font: 400 0.81em/1.45 var(--codeFont, monospace);
+}
+.fullDesk article a:not([role="anchor"]) {
+  font: inherit;
+  color: var(--mark);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.16em;
+  text-decoration-color: color-mix(in srgb, var(--mark) 62%, transparent);
+  background: none;
+  padding: 0;
+  border-radius: 0;
+}
+.fullDesk article a:not([role="anchor"]):is(:hover, :focus-visible, .selectedLink) {
+  text-decoration-color: currentColor;
+  background: color-mix(in srgb, var(--mark) 10%, transparent);
+}
+.fullDesk .marginLink .ico {
+  width: 0.74em;
+  height: 0.74em;
+  vertical-align: 0.03em;
+  margin-inline: 0.18em 0.06em;
+}
+.fullDesk article .table-container {
+  overflow-x: auto;
+  max-width: 100%;
+  margin: 1.3em 0 1.65em;
+  scrollbar-width: thin;
+  scrollbar-color: var(--rule) transparent;
+}
+.fullDesk article table {
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border-collapse: collapse;
+  text-align: left;
+  font: 440 max(14px, 0.78em)/1.45 var(--sans);
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: normal;
+}
+.fullDesk article table > * {
+  line-height: inherit;
+}
+.fullDesk article :is(td, th) {
+  padding: 0.7em 0.62em;
+  min-width: 0;
+  border-bottom: 1px solid var(--fine);
+  vertical-align: top;
+}
+.fullDesk article :is(td, th):first-child {
+  padding-left: 0;
+}
+.fullDesk article :is(td, th):last-child {
+  padding-right: 0;
+}
+.fullDesk article th {
+  font-weight: 640;
+  border-block: 1px solid var(--rule);
+}
+.fullDesk article .katex-display {
+  display: block;
+  max-width: 100%;
+  overflow: auto hidden;
+  padding-block: 0.4em;
+}
+.fullDesk article :is(iframe, video) {
+  display: block;
+  max-width: 100%;
+  margin: 1.4em auto;
+}
+.fullDesk article figure.image-captions-figure {
+  display: block;
+  margin: 1.4em 0;
+  padding: 0;
+  width: 100%;
+  background: none;
+}
+.fullDesk article img:not(.image-grid-captions__image) {
+  display: block;
+  height: auto;
+  max-width: 100%;
+  max-height: 78dvh;
+  object-fit: contain;
+  margin: 0 auto;
+  border-radius: 0;
+}
+.fullDesk article :is(figcaption, .image-grid-captions__caption),
+.fullDesk article .el-p:has(.image-embed) + .el-p > p:has(> em:only-child) {
+  display: block;
+  color: var(--muted);
+  margin: 0.64em 0 1.5em;
+  padding: 0;
+  font: 450 max(14px, 0.75em)/1.47 var(--sans);
+  background: none;
+}
+
+/* The same typography and date treatment on folders and tags. */
+.fullDesk .page-listing {
+  color: var(--muted);
+  font: 450 14px/1.4 var(--sans);
+}
+.fullDesk .page-listing > p {
+  color: inherit;
+}
+.fullDesk .section-ul {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--rule);
+}
+.fullDesk .section-li {
+  margin: 0;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--fine);
+  list-style: none;
+}
+.fullDesk .section-li > .section {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 1em;
+  align-items: baseline;
+}
+.fullDesk .section-li > .section .desc {
+  min-width: 0;
+  width: 100%;
+  order: -1;
+}
+.fullDesk .section-li > .section :is(h2, h3) {
+  margin: 0;
+  color: var(--ink);
+  font: 490 clamp(19px, 2.35vw, 24px)/1.19 var(--serif);
+  letter-spacing: -0.018em;
+}
+.fullDesk .section-li > .section a {
+  padding: 0;
+  margin: 0;
+  font: inherit;
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+.fullDesk .section-li > .section .desc a {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.fullDesk .section-li > .section .desc a::after {
+  content: "→";
+  color: var(--mark);
+  font: 16px var(--sans);
+}
+.fullDesk .section-li > .section .meta,
+.fullDesk .section-li > .section .tags li {
+  color: var(--muted);
+  font: 450 13px/1.5 var(--sans);
+  margin: 0;
+  opacity: 1;
+}
+.fullDesk .section-li > .section .tags {
+  display: flex;
+  gap: 0 0.8em;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+
+/* The toolbar opens the existing Quartz search and theme controls. */
+.notebookTools {
+  height: 0;
+  width: 0;
+}
+.notebookTools :is(.search-button, .darkmode) {
+  display: none;
+}
+.notebookTools .search-container {
+  position: fixed;
+  z-index: 1100;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  background: color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.notebookTools .search-space {
+  width: min(90vw, 1000px);
+  margin: 8dvh auto 0;
+  font-family: var(--sans);
+}
+.notebookTools .search-space :is(.search-bar, .search-layout, .search-preview) {
+  border-radius: 0;
+  border-color: var(--rule);
+  background: var(--paper);
+  color: var(--ink);
+  box-shadow: 0 10px 32px rgb(12 23 19 / 0.08);
+}
+.notebookTools .search-prompt :is(.ghost-text, .search-bar) {
+  font-family: var(--sans);
+}
+.notebookTools .search-prompt .search-bar {
+  margin-bottom: 10px;
+  border-bottom: 2px solid var(--mark);
+}
+.notebookTools .result-card > h3 {
+  color: var(--ink);
+  font: 490 19px/1.2 var(--serif);
+}
+.notebookTools .result-card:is(:hover, :focus-within, .focus) > h3 {
+  color: var(--mark);
+}
+.notebookTools .result-card > .tags li {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.notebookTools .result-card > .tags li > p {
+  background: none;
+  padding: 0;
+  font: 450 12px/1.4 var(--sans);
+}
+.notebookTools .preview-container .preview-inner {
+  font: 410 18px/1.52 var(--serif);
+}
+
+/* Subscription, comments and footer are shared by cover and reader. */
+:is(.fn-home, .fullDesk) .open-comments {
+  margin-top: 2.4rem;
+  padding-top: 1.6rem;
+  border-color: var(--rule);
+  color: var(--ink);
+  font: 440 16px/1.45 var(--sans);
+}
+/* The live moderation service does not offer thread subscriptions. */
+.open-comments :is(.oc-email, #oc-email-note) {
+  display: none;
+}
+:is(.fn-home, .fullDesk) .open-comments :is(.oc-sub-label, .oc-title) {
+  color: var(--ink);
+  font: 500 25px/1.2 var(--serif);
+  letter-spacing: -0.02em;
+}
+:is(.fn-home, .fullDesk) .open-comments .oc-input {
+  min-width: 0;
+  border: 1px solid var(--rule);
+  border-radius: 0;
+  background: none;
+  color: var(--ink);
+  padding: 0.65em 0.75em;
+  font: 430 16px/1.35 var(--sans);
+}
+:is(.fn-home, .fullDesk) .open-comments .oc-input:focus {
+  border-color: var(--mark);
+}
+:is(.fn-home, .fullDesk) .open-comments .oc-input::placeholder {
+  color: var(--muted);
+}
+:is(.fn-home, .fullDesk) .open-comments .oc-submit {
+  color: var(--paper);
+  background: var(--mark);
+  border-radius: 0;
+  padding: 0.65em 1em;
+  font: 550 15px/1.35 var(--sans);
+  min-height: 44px;
+}
+:is(.fn-home, .fullDesk) .open-comments .oc-submit:hover:not(:disabled) {
+  background: var(--ink);
+}
+:is(.fn-home, .fullDesk) .open-comments :is(.oc-note, .oc-status, .oc-date, .oc-empty) {
+  color: var(--muted);
+}
+:is(.fn-home, .fullDesk) .open-comments .oc-head {
+  flex-wrap: wrap;
+}
+:is(.fn-home, .fullDesk) .open-comments .oc-text {
+  font: 420 18px/1.5 var(--serif);
+  overflow-wrap: anywhere;
+}
+:is(.fn-home, .fullDesk) .open-comments .oc-comment {
+  border-color: var(--fine);
+}
+:is(.fn-home, .fullDesk) footer[data-quartz-component="Footer"] {
+  margin: 2.5rem 0 0;
+  padding-top: 1rem;
+  border-top: 1px solid var(--rule);
+  color: var(--muted);
+  font: 450 14px/1.5 var(--sans);
+  opacity: 1;
+}
+:is(.fn-home, .fullDesk) footer[data-quartz-component="Footer"] p {
+  margin: 0;
+  color: inherit;
+}
+:is(.fn-home, .fullDesk) footer[data-quartz-component="Footer"] ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4em 1.25em;
+  margin: 0.5em 0 0;
+}
+:is(.fn-home, .fullDesk) footer[data-quartz-component="Footer"] a {
+  color: var(--mark);
+  font-weight: 500;
+}
+:is(.fn-home, .fullDesk) footer[data-quartz-component="Footer"] a:hover {
+  text-decoration: underline;
+}
+
+.fullDesk .mobileOnly,
+.fullDesk .collapsedMenu,
+.fullDesk:not(.opened) .leaf,
+.fullDesk.focusOn :is(.deskSide, .leaf) {
+  display: none;
+}
+.fullDesk.focusOn .collapsedMenu[data-act="search"] {
+  display: inline-flex;
+}
+
+@media (min-width: 896px) and (max-width: 1060px) {
+  .fullDesk {
+    --index-width: 190px;
+    --leaf-width: 30%;
+  }
+  .fullDesk .leaf header {
+    padding-inline: 4%;
+    gap: 4px;
+  }
+  .fullDesk .textBody {
+    padding-inline: 3.25vw;
+  }
+  .fullDesk .leaf header .dlabel {
+    font-size: 17px;
+  }
+}
+
+/* Keep the article’s scroll position while opening the notebook or a second note. */
+@media (max-width: 895px) {
+  body:has(.fullDesk:is(.menuOpen, .phoneLeaf)) {
+    overflow: hidden;
+  }
+  .fullDesk,
+  .fullDesk.opened {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fullDesk .deskSide,
+  .fullDesk .leaf,
+  .fullDesk .pcOnly {
+    display: none;
+  }
+  .fullDesk .mobileOnly,
+  .fullDesk .collapsedMenu {
+    display: inline-flex;
+  }
+  .fullDesk.menuOpen .deskSide,
+  .fullDesk.phoneLeaf .leaf {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    height: 100dvh;
+    padding-bottom: max(24px, env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+  }
+  .fullDesk.menuOpen .deskSide {
+    z-index: 51;
+    max-width: 24rem;
+    padding-inline: 6%;
+    box-shadow: 0 0 0 100vmax rgb(13 23 19 / 0.32);
+  }
+  .fullDesk .deskSide [data-act="closeMenu"] {
+    display: flex;
+    margin-left: auto;
+    min-width: 44px;
+  }
+  .fullDesk .deskSide .brand {
+    font-size: 26px;
+  }
+  .fullDesk .deskSide nav a {
+    font-size: 20px;
+  }
+  .fullDesk .leaf {
+    border: 0;
+  }
+  .fullDesk .leaf header {
+    padding-inline: 6%;
+    gap: 12px;
+  }
+  .fullDesk .leaf header .dlabel {
+    margin-left: auto;
+    font-size: 16px;
+  }
+  .fullDesk .leaf header .bare.mobileOnly {
+    min-height: 44px;
+  }
+  .fullDesk .leaf .leafText {
+    max-width: 42rem;
+    margin: auto;
+    padding: 30px 6%;
+  }
+  .fullDesk .leaf [data-preview-body] > article {
+    font-size: 18px;
+    line-height: 1.58;
+  }
+  .fullDesk .leaf .enso {
+    width: 78px;
+  }
+  .fullDesk .parallelTitle {
+    font-size: clamp(34px, 10vw, 52px);
+  }
+  .fullDesk :is(.deskLinks, .outline) > a {
+    min-height: 46px;
+  }
+  .fullDesk .readingTop,
+  .fullDesk .readingTop > div {
+    gap: 6px;
+  }
+  .fullDesk .readingTop .bare:not(.topBack) {
+    min-width: 40px;
+    min-height: 44px;
+  }
+  .fullDesk .textBody {
+    padding: 30px 6% 55px;
+    max-width: 750px;
+  }
+  .fullDesk .textBody > .smallPrint {
+    display: block;
+    width: clamp(128px, 38%, 174px);
+    margin: 0 auto 20px;
+  }
+  .fullDesk .textBody > h1 {
+    text-align: center;
+    font-size: clamp(36px, 11.2vw, 56px);
+  }
+  .fullDesk .textBody > h1.longTitle {
+    font-size: clamp(32px, 9vw, 50px);
+  }
+  .fullDesk .textBody > .stamp {
+    justify-content: center;
+    text-align: center;
+  }
+}
+@media (max-width: 650px) {
+  .fullDesk .readingTop,
+  .fullDesk .readingTop > div {
+    gap: 5px;
+  }
+  .fullDesk .readingTop {
+    min-height: 57px;
+    padding-inline: 5%;
+  }
+  .fullDesk .readingTop,
+  .fullDesk .readingTop .bare {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .fullDesk .textBody {
+    padding-top: 23px;
+  }
+  .fullDesk .page-listing .section > .tags {
+    display: none;
+  }
+  .notebookTools .search-container .search-space {
+    margin-top: 4dvh;
+    width: 92vw;
+  }
+  .notebookTools .search-container .search-layout {
+    max-height: 70dvh;
+  }
+}
+@media (max-width: 360px) {
+  .fullDesk .readingTop {
+    padding-inline: 4%;
+  }
+  .fullDesk .readingTop,
+  .fullDesk .readingTop > div,
+  .fullDesk .readingTop .bare {
+    gap: 3px;
+    font-size: 12px;
+  }
+  .fullDesk .leaf header {
+    gap: 8px;
+  }
+  :is(.fn-home, .fullDesk) .oc-sub-row {
+    flex-direction: column;
+  }
+}

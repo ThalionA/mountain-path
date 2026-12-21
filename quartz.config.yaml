@@ -3,12 +3,12 @@ configuration:
   pageTitle: The Mountain Path
   pageTitleSuffix: ""
   enableSPA: true
-  enablePopovers: true
+  enablePopovers: false
   analytics:
     provider: goatcounter
     websiteId: theoamvr
   locale: en-GB
-  baseUrl: thaliona.github.io/mountain-path
+  baseUrl: themountainpath.uk
   ignorePatterns:
     - private
     - templates
@@ -17,7 +17,7 @@ configuration:
     - _private
     - "_plugins/**"
   theme:
-    fontOrigin: googleFonts
+    fontOrigin: local
     cdnCaching: true
     typography:
       header: Newsreader
@@ -25,22 +25,22 @@ configuration:
       code: IBM Plex Mono
     colors:
       lightMode:
-        light: "#f3f2ee"
-        lightgray: "#dcdad4"
-        gray: "#878680"
-        darkgray: "#3a3a3a"
-        dark: "#1a1a1a"
-        secondary: "#2d5a5f"
-        tertiary: "#6b8d8d"
+        light: "#f8f4e8"
+        lightgray: "#dad6c9"
+        gray: "#767d73"
+        darkgray: "#34443d"
+        dark: "#162d2b"
+        secondary: "#ab3e20"
+        tertiary: "#586158"
         highlight: rgba(45, 90, 95, 0.10)
         textHighlight: "#a8d4d488"
       darkMode:
-        light: "#161617"
-        lightgray: "#2a2b2c"
-        gray: "#6b6a66"
-        darkgray: "#cfcec9"
-        dark: "#ebebec"
-        secondary: "#7da8a8"
+        light: "#1d2926"
+        lightgray: "#394541"
+        gray: "#a4a697"
+        darkgray: "#c2c0b2"
+        dark: "#ebe5cf"
+        secondary: "#ff956e"
         tertiary: "#4d7878"
         highlight: rgba(125, 168, 168, 0.10)
         textHighlight: "#3a6d7088"
@@ -56,6 +56,8 @@ configuration:
     enableRSS: false
     rssLimit: 10
 plugins:
+  - source: ./content/_plugins/field-notebook
+    enabled: true
   - source: ./content/_plugins/article-rss
     enabled: true
   - source: github:quartz-community/created-modified-date
@@ -156,7 +158,7 @@ plugins:
         - folder
         - name
     layout:
-      position: left
+      position: right
       priority: 50
   - source: github:quartz-community/graph
     enabled: true
@@ -187,23 +189,23 @@ plugins:
       priority: 30
       condition: has-backlinks
   - source: github:quartz-community/article-title
-    enabled: true
+    enabled: false
     layout:
       position: beforeBody
       priority: 10
   - source: github:quartz-community/content-meta
-    enabled: true
+    enabled: false
     layout:
       position: beforeBody
       priority: 20
   - source: github:quartz-community/tag-list
-    enabled: true
+    enabled: false
     layout:
       position: beforeBody
       priority: 30
       condition: has-tags
   - source: github:quartz-community/page-title
-    enabled: true
+    enabled: false
     layout:
       position: left
       priority: 10
@@ -214,13 +216,13 @@ plugins:
       priority: 30
       group: toolbar
   - source: github:quartz-community/reader-mode
-    enabled: true
+    enabled: false
     layout:
       position: left
       priority: 35
       group: toolbar
   - source: github:quartz-community/breadcrumbs
-    enabled: true
+    enabled: false
     layout:
       position: beforeBody
       priority: 5
@@ -250,9 +252,9 @@ plugins:
         Substack: https://theoamvro.substack.com
         YouTube: https://www.youtube.com/@theoamvr
         Newsletter: https://buttondown.com/theoamvr
-        RSS: https://thaliona.github.io/mountain-path/index.xml
+        RSS: https://themountainpath.uk/index.xml
   - source: github:quartz-community/recent-notes
-    enabled: true
+    enabled: false
     options:
       title: Recent notes
       limit: 5
@@ -262,7 +264,7 @@ plugins:
       position: right
       priority: 40
   - source: github:quartz-community/spacer
-    enabled: true
+    enabled: false
     options: {}
     order: 25
     layout:
@@ -313,20 +315,26 @@ layout:
       gap: 0.5rem
   byPageType:
     "404":
+      template: field-notebook
       positions:
         beforeBody: []
-        left: []
+        afterBody: []
         right: []
-    content: {}
+    content:
+      template: field-notebook
     folder:
+      template: field-notebook
       exclude:
         - reader-mode
       positions:
         right: []
     tag:
+      template: field-notebook
       exclude:
         - reader-mode
       positions:
         right: []
-    canvas: {}
-    bases: {}
+    canvas:
+      template: field-notebook
+    bases:
+      template: field-notebook

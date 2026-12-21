@@ -1,0 +1,276 @@
+.fn-home {
+  width: 89%;
+  max-width: 805px;
+  margin-inline: auto;
+  padding-bottom: 42px;
+  color: var(--ink);
+  font: 400 16px/1.45 var(--sans);
+}
+
+.fn-home .fn-tools,
+.fn-home .fn-tools > div,
+.fn-home .fn-switch {
+  display: flex;
+  align-items: center;
+}
+
+.fn-home .fn-tools {
+  justify-content: space-between;
+  padding: clamp(10px, 1.6vw, 24px) 0;
+}
+
+.fn-home .fn-tools > div {
+  gap: 12px;
+}
+
+.fn-home .fn-tools [data-act="theme"] .ico:last-child,
+html[saved-theme="dark"] .fn-home .fn-tools [data-act="theme"] .ico:first-child {
+  display: none;
+}
+
+html[saved-theme="dark"] .fn-home .fn-tools [data-act="theme"] .ico:last-child {
+  display: inline-block;
+}
+
+.fn-home .fn-menu {
+  position: relative;
+}
+
+.fn-home summary,
+.fn-home label {
+  cursor: pointer;
+}
+
+.fn-home .fn-menu summary {
+  list-style: none;
+}
+
+.fn-home .fn-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.fn-home .fn-menu nav {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  z-index: 5;
+  min-width: min(234px, 80vw);
+  padding: 0 18px;
+  background: var(--paper);
+  border: 1px solid var(--rule);
+  box-shadow: 0 10px 22px #14232013;
+  max-height: calc(100dvh - 96px);
+  overflow-y: auto;
+}
+
+.fn-home .fn-menu nav a {
+  display: block;
+  color: inherit;
+  padding-block: 12px;
+  font: 470 19px/1.1 var(--serif);
+  letter-spacing: -0.017em;
+  text-decoration: none;
+}
+
+.fn-home .fn-menu nav a + a {
+  border-top: 1px solid var(--fine);
+}
+
+.fn-home .fn-print {
+  overflow: hidden;
+  border-bottom: 1px solid var(--ink);
+}
+
+.fn-home .fn-print img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  margin: 0;
+  border-radius: 0;
+}
+
+.fn-home > h1 {
+  color: inherit;
+  letter-spacing: -0.046em;
+  font: 500 clamp(42px, 6.8vw, 78px) / 1 var(--serif);
+  text-align: center;
+  margin: clamp(24px, 3vw, 38px) 0 5px;
+}
+
+.fn-home .fn-intro {
+  max-width: 590px;
+  margin: 0 auto 27px;
+  color: var(--muted);
+  font: italic 400 clamp(18px, 2.15vw, 24px) / 1.34 var(--serif);
+  text-align: center;
+  text-wrap: balance;
+}
+
+.fn-home .fn-lists {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.fn-home .fn-switch {
+  gap: clamp(19px, 4vw, 38px);
+  border-bottom: 1px solid var(--rule);
+  scroll-margin-top: 12px;
+}
+
+.fn-home .fn-switch label {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-bottom: -1px;
+  border-bottom: 2px solid transparent;
+  font: 530 15px/1.1 var(--sans);
+  color: var(--muted);
+}
+
+.fn-home .fn-switch input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.fn-home .fn-switch label:has(:checked) {
+  border-bottom-color: currentColor;
+  color: var(--mark);
+  font-weight: 630;
+}
+
+.fn-home .fn-switch label:has(:focus-visible),
+.fn-home :is(.fn-entry, .bare, summary):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 3px;
+}
+
+/* Native radio buttons keep all three reading lists navigable without JavaScript. */
+.fn-home .fn-lists:not(:has(input[value="0"]:checked)) .fn-picks,
+.fn-home .fn-lists:not(:has(input[value="1"]:checked)) .fn-recent,
+.fn-home .fn-lists:not(:has(input[value="2"]:checked)) .fn-sections,
+.fn-home .fn-lists:has(input[value="1"]:checked) .fn-browse {
+  display: none;
+}
+
+.fn-home .fn-entry {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 53px;
+  padding: 12px 0;
+  color: inherit;
+  border-bottom: 1px solid var(--fine);
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+
+.fn-home .fn-entry span {
+  margin-top: 4px;
+  font: 480 clamp(18px, 2.2vw, 23px) / 1.15 var(--serif);
+  letter-spacing: -0.02em;
+}
+
+.fn-home .fn-entry small {
+  margin-left: auto;
+  flex: none;
+  font: 460 13px/1.25 var(--sans);
+  color: var(--muted);
+}
+
+.fn-home .fn-entry .ico {
+  width: 15px;
+  color: var(--mark);
+}
+
+.fn-home .fn-lists .fn-browse {
+  margin-block: 18px;
+  color: var(--mark);
+  font: 590 clamp(13px, 1.42vw, 17px) / 1.2 var(--sans);
+}
+
+.fn-home .fn-entry:hover,
+.fn-home summary:hover,
+.fn-home .fn-menu nav a:hover,
+.fn-home .fn-switch label:hover {
+  color: var(--mark);
+}
+
+.fn-home .fn-about {
+  margin-block: 12px;
+  border-block: 1px solid var(--rule);
+}
+
+.fn-home .fn-about summary {
+  padding-block: 14px;
+  font: italic 480 21px/1.2 var(--serif);
+}
+
+.fn-home .fn-about article {
+  color: var(--ink);
+  font: 410 clamp(17px, 1.7vw, 20px) / 1.55 var(--serif);
+  overflow-wrap: anywhere;
+}
+
+.fn-home .fn-about img {
+  width: 100%;
+  margin: 0;
+  border-radius: 0;
+}
+
+@media (max-width: 560px) {
+  .fn-home .fn-print img {
+    width: 133%;
+    margin-left: -19%;
+  }
+
+  .fn-home > h1 {
+    font-size: 9.6vw;
+    margin-top: 22px;
+  }
+
+  .fn-home .fn-intro {
+    font-size: 18px;
+    margin-bottom: 15px;
+  }
+
+  .fn-home .fn-switch {
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .fn-home .fn-switch label {
+    font-size: 13px;
+  }
+
+  .fn-home .fn-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 3px 7px;
+  }
+
+  .fn-home .fn-entry small {
+    grid-area: 2 / 1;
+    margin: 0;
+    font-size: 12px;
+  }
+
+  .fn-home .fn-entry .ico {
+    grid-area: 1 / 2 / 3 / 3;
+  }
+}
+
+@media (scripting: none) {
+  .fn-home .fn-tools > div,
+  .fn-home .fn-lists .fn-browse {
+    display: none;
+  }
+}

@@ -9,7 +9,14 @@ const siteUrl = (cfg) => `https://${cfg.baseUrl.replace(/\/$/, "")}`
 const xml = (text) =>
   String(text).replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;")
 
-function articleDate({ frontmatter, dates, fallbackDates, filePath }) {
+// The reader, cover and feed share one publication date per file per build.
+const publicationDates = new WeakMap()
+export function articleDate(data) {
+  if (!publicationDates.has(data)) publicationDates.set(data, resolveArticleDate(data))
+  return publicationDates.get(data)
+}
+
+function resolveArticleDate({ frontmatter, dates, fallbackDates, filePath }) {
   // Quartz normalises "date" to both fields and reads date-only values at local midnight.
   for (const key of ["published", "created"]) {
     const raw = frontmatter?.[key]
