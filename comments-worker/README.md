@@ -49,6 +49,14 @@ npm test
 Tests use a stubbed D1, in-memory SQLite with and without the optional email
 column, a fake Email Sending binding and a fake SMTP server. They run offline.
 
+Use an isolated local database and a separate test secret for delivery checks.
+Set `MODERATION_TEST_MODE=true` in the test environment, especially when a
+harness uses the production URL. Requests to any host other than the production
+Worker also use this mode automatically. Test submissions still write to the
+selected database and a remote binding can deliver a real email. That email
+contains neither the submitted text nor action links. Moderation is disabled
+in test mode. Keep the flag unset in production.
+
 ## Moderation
 
 Nothing appears on the site until you approve it — `approved` defaults to `0`.

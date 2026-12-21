@@ -78,6 +78,8 @@ function parse(rcpt, data) {
   return { rcpt, subject, text, headers }
 }
 
+const api = "https://mountainpath-comments.theoamvr.workers.dev"
+
 function setup() {
   const smtp = fakeSmtp()
   const DB = d1()
@@ -96,7 +98,7 @@ function setup() {
   const ctx = { waitUntil: (p) => pending.push(p) }
   const call = async (method, url, body) => {
     const r = await worker.fetch(
-      new Request(url.startsWith("http") ? url : "https://api.io" + url, {
+      new Request(url.startsWith("http") ? url : api + url, {
         method,
         headers: { Origin: "https://site.io", "CF-Connecting-IP": String(Math.random()), "Content-Type": "application/json" },
         ...(body ? { body: JSON.stringify(body) } : {}),
@@ -111,6 +113,86 @@ function setup() {
   return { env, DB, smtp, call, links }
 }
 
+test("local or explicitly isolated delivery tests have no production action links", async () => {
+  const { env, call } = setup()
+  const sent = []
+  env.NOTIFY = { send: async (msg) => sent.push(msg) }
+  const input = { slug: "s", author: "A", body: "https://example.org/api/moderate" }
+  for (const origin of ["http://127.0.0.1:8787", "https://preview.invalid"]) {
+    await call("POST", origin + "/api/comments", input)
+  }
+  env.MODERATION_TEST_MODE = "true"
+  await call("POST", "/api/comments", input)
+  assert.equal(sent.length, 3)
+  for (const m of sent) {
+    assert.match(m.subject, /private test/i)
+    assert.match(m.text, /cannot change published comments/)
+    assert.match(m.html, /<h1>Private test/)
+    assert.doesNotMatch(m.text + m.html, /https?:|<a |<form|Approve|Delete|api\/moderate/i)
+  }
+})
+
+test("non-canonical links and isolated previews refuse moderation without disclosing tokens", async () => {
+  const { DB, env, smtp, call, links } = setup()
+  await call("POST", "/api/comments", { slug: "s", author: "A", body: "private content" })
+  const { Approve } = links(smtp.sent[0].text)
+  const sig = new URL(Approve).searchParams.get("s")
+  const invalid = [
+    Approve + "!", Approve + "ab", Approve + "&a=approve", Approve + "&id=1", Approve + "&s=",
+    Approve.replace(sig, sig.toUpperCase()), Approve.replace(sig, "%" + sig.charCodeAt(0).toString(16) + sig.slice(1)),
+    Approve.replace("approve", "constructor"), Approve.replace("approve", "__proto__"),
+    Approve.replace(api, "http://localhost:8787"), "/api/moderate?", "/api/moderate?a=approve&id=1&s=%XX",
+    ...["0", "01", "-1", "1e0", "1.0", "9007199254740992"].map((id) => Approve.replace("id=1", "id=" + id)),
+  ]
+  for (const url of invalid) {
+    const r = await call("POST", url)
+    assert.equal(r.status, 403)
+    const html = await r.text()
+    assert.match(html, /<html lang="en-GB">/)
+    assert.match(html, /<h1>.*invalid or expired/)
+    assert.match(html, /Private tests cannot change published comments/)
+    assert.doesNotMatch(html, /<form|private content|[a-f0-9]{64}/)
+    assert.equal(r.headers.get("Cache-Control"), "no-store")
+    assert.equal(r.headers.get("Referrer-Policy"), "no-referrer")
+  }
+  assert.equal((await call("PUT", Approve)).status, 405)
+  env.MODERATION_TEST_MODE = true
+  assert.equal((await call("POST", Approve)).status, 403)
+  delete env.MODERATION_TEST_MODE
+  env.MOD_SECRET = "rotated"
+  assert.equal((await call("GET", Approve)).status, 403)
+  assert.equal(DB.raw.prepare("SELECT approved FROM comments").get().approved, 0)
+})
+
+test("a removed comment explains why the signed link can no longer be used", async () => {
+  const { smtp, call, links } = setup()
+  await call("POST", "/api/comments", { slug: "s", author: "A", body: "private content" })
+  const { Approve, Delete } = links(smtp.sent[0].text)
+  assert.equal((await call("POST", Delete)).status, 200)
+  for (const method of ["GET", "POST"]) {
+    const r = await call(method, Approve)
+    assert.equal(r.status, 410)
+    const html = await r.text()
+    assert.match(html, /<h1>Comment already removed/)
+    assert.doesNotMatch(html, /<form|private content|[a-f0-9]{64}/)
+  }
+})
+
+test("the trek index uses its canonical section URL in the alert and approval page", async () => {
+  const { env, smtp, call, links } = setup()
+  env.SITE_URL = "https://themountainpath.uk"
+  const path = "expeditions/everest-base-camp/"
+  await call("POST", "/api/comments", { slug: path + "index", author: "A", body: "B" })
+  const { text } = smtp.sent[0]
+  assert.ok(text.includes(env.SITE_URL + "/" + path + ":"))
+  const { Approve } = links(text)
+  const form = await (await call("GET", Approve)).text()
+  assert.match(form, /<h1>Approve this comment\?<\/h1>/)
+  const approved = await (await call("POST", Approve)).text()
+  assert.ok(approved.includes(`href="${env.SITE_URL}/${path}"`))
+  assert.equal((await (await call("GET", "/api/comments?slug=" + path + "index")).json()).comments.length, 1)
+})
+
 test("the restricted binding sends signed links on the original D1 schema without SMTP", async () => {
   const { DB, env, call, links } = setup()
   DB.raw.exec("ALTER TABLE comments DROP COLUMN email")
@@ -118,7 +200,7 @@ test("the restricted binding sends signed links on the original D1 schema withou
   delete env.SMTP_USER
   const sent = []
   env.NOTIFY = { send: async (msg) => sent.push(msg) }
-  const r = await call("POST", "https://preview.invalid/api/comments", {
+  const r = await call("POST", "/api/comments", {
     slug: "musings/zen", author: "Ana\r\nBcc: someone", body: "<b>One</b>\nSecond line", email: "hidden@x.io",
   })
   assert.equal(r.status, 201)
