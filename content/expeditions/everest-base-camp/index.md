@@ -7,7 +7,7 @@ aliases:
   - expeditions/ebc2023
   - expeditions/everest-base-camp/itinerary
 ---
-<link rel="stylesheet" href="trek.css">
+<link rel="stylesheet" href="./trek.css">
 
 ![Everest Base Camp and the Khumbu Glacier on 5 November 2023](images/panorama1.webp)
 

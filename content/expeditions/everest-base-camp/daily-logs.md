@@ -5,7 +5,7 @@ date: 2023-11-13
 aliases:
   - daily-logs
 ---
-<link rel="stylesheet" href="trek.css">
+<link rel="stylesheet" href="./trek.css">
 
 [[expeditions/everest-base-camp/index|Everest Base Camp 2023]] · [[expeditions/everest-base-camp/handwritten-journal|Handwritten journal]]
 

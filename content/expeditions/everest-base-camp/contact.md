@@ -3,7 +3,7 @@ title: Contact Theo and Lily
 description: Questions about the Everest Base Camp trek, gear or logistics? Get in touch with us.
 date: 2023-11-23
 ---
-<link rel="stylesheet" href="trek.css">
+<link rel="stylesheet" href="./trek.css">
 
 Have a question about the trek, the gear, the logistics, or just want to say hello? Drop us a message and we'll get back to you.
 

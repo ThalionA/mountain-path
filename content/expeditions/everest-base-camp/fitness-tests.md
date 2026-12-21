@@ -5,7 +5,7 @@ date: 2023-11-23
 aliases:
   - streamlit-apps
 ---
-<link rel="stylesheet" href="trek.css">
+<link rel="stylesheet" href="./trek.css">
 
 ![A handstand during the trek](images/handstand.webp)
 

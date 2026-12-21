@@ -5,7 +5,7 @@ date: 2023-11-30
 aliases:
   - logistics
 ---
-<link rel="stylesheet" href="trek.css">
+<link rel="stylesheet" href="./trek.css">
 
 We spent about **£2,251.50 for Theo** and **£2,477.50 for Lily** on our October–November 2023 trip. The difference came from travel insurance.
 

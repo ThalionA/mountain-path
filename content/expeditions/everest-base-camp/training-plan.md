@@ -5,7 +5,7 @@ date: 2023-11-13
 aliases:
   - training-suggestions
 ---
-<link rel="stylesheet" href="trek.css">
+<link rel="stylesheet" href="./trek.css">
 
 The main book I used to create a structured training plan was [[book-club/training-for-the-new-alpinism|Training for the New Alpinism]] by Steve House and Scott Johnston.
 

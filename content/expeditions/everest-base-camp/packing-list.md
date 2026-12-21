@@ -5,7 +5,7 @@ date: 2023-11-13
 aliases:
   - gear-recommendations
 ---
-<link rel="stylesheet" href="trek.css">
+<link rel="stylesheet" href="./trek.css">
 
 For our [[expeditions/everest-base-camp/index|2023 trek]], Theo’s pack weighed 15 kg and Lily’s about 12 kg, including water. These are our individual notes from that trip, including our experiences with first aid and contact lenses.
 

@@ -5,7 +5,7 @@ date: 2023-11-23
 aliases:
   - maps-and-routes
 ---
-<link rel="stylesheet" href="trek.css">
+<link rel="stylesheet" href="./trek.css">
 
 We walked for 13 days, starting and finishing in Lukla. On [day 10](#day-10) we went from Gorak Shep to Everest Base Camp and back, then walked on to Lobuche after lunch. My watch recorded those two walks separately.
 
