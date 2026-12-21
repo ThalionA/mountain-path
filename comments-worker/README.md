@@ -11,17 +11,23 @@ The Worker at `https://mountainpath-comments.theoamvr.workers.dev` serves
 change preserves conversations. The original D1 schema works as it stands.
 
 1. In Cloudflare Email Service, onboard `themountainpath.uk` for Email Sending
-   and verify the site inbox under Destination addresses. The [free plan](https://developers.cloudflare.com/email-service/platform/pricing/)
+   and verify the owner's inbox under Destination addresses. The [free plan](https://developers.cloudflare.com/email-service/platform/pricing/)
    permits sending to verified destinations.
 2. Keep the existing `DB` binding and `IP_SALT` secret. For a new installation,
    create the D1 database, use its ID in `wrangler.toml`, apply `schema.sql`
    once and set a random `IP_SALT`. Never replace production secrets on routine deploys.
 3. Set `MOD_SECRET` once with `openssl rand -hex 32 | npx wrangler secret put MOD_SECRET`.
    Changing it invalidates links in earlier moderation emails.
-4. Run `npm ci`, `npm test`, then `npx wrangler deploy` from this directory
+4. Set the verified inbox once with `npx wrangler secret put NOTIFY_TO`.
+   The Worker uses this secret as its sole moderation recipient. Keep it out of
+   Git and preserve it on subsequent deployments.
+5. Run `npm ci`, `npm test`, then `npx wrangler deploy` from this directory
    with an authorised Wrangler session. The [send_email binding](https://developers.cloudflare.com/email-service/configuration/send-bindings/)
-   named `NOTIFY` restricts delivery to the same verified address as `NOTIFY_TO`.
-   Dashboard deployments must also keep the bindings, secrets and the three
+   named `NOTIFY` limits the sender to `comments@themountainpath.uk`.
+   For a deployment that also pins the recipient at the binding level, set
+   `destination_address` to the same verified inbox in a private copy of the
+   configuration and deploy with `--config` pointing to that copy.
+   Dashboard deployments must also keep the bindings, secrets and the two
    plain variables in `wrangler.toml`. For a single ES module, run
    `npx --no-install esbuild src/index.js --bundle --format=esm --external:cloudflare:sockets --outfile=/tmp/mountainpath-comments.mjs`.
 

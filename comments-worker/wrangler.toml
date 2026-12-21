@@ -10,15 +10,14 @@ database_id = "24984a99-13c8-4e49-91bc-006fcbe2796f"
 
 [[send_email]]
 name = "NOTIFY"
-destination_address = "mountainpath.theo@gmail.com"
 allowed_sender_addresses = ["comments@themountainpath.uk"]
 
 [vars]
 ALLOWED_ORIGINS = "https://thaliona.github.io,https://themountainpath.uk,https://www.themountainpath.uk,http://localhost:8080"
-NOTIFY_TO = "mountainpath.theo@gmail.com"
 SITE_URL = "https://themountainpath.uk"
 
 # Secrets, not vars. Set each with `npx wrangler secret put NAME`:
 #   IP_SALT     openssl rand -hex 32
 #   MOD_SECRET  openssl rand -hex 32   (signs moderation links)
+#   NOTIFY_TO   the verified owner's inbox, kept out of this public repository
 # No Gmail password or additional database column is needed with NOTIFY.
